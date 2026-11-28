@@ -17,10 +17,19 @@ results_dir="$1"
 severities="$2"
 output="$3"
 
-reported="$(cat "${results_dir}"/*.jsonl 2>/dev/null | jq -s '.' || echo '[]')"
+# Sin ningún <job>.jsonl (el directorio ni existe si download-artifact no bajó nada) el resumen sale igual, todo
+# "sin resultado"
+shopt -s nullglob
+files=("${results_dir}"/*.jsonl)
+shopt -u nullglob
+if ((${#files[@]} > 0)); then
+  reported="$(jq -sc '.' "${files[@]}")"
+else
+  reported='[]'
+fi
 catalog="$(yq -o=json -I=0 '.controls | to_entries | map({"id": .key, "name": .value.name, "jobs": (.value.jobs // [])})' "$CATALOG")"
 # Los jobs que dejaron resultados (<job>.jsonl)
-jobs_reported="$(find "$results_dir" -maxdepth 1 -name '*.jsonl' -printf '%f\n' 2>/dev/null | sed 's/\.jsonl$//' | jq -Rsc 'split("\n") | map(select(. != ""))')"
+jobs_reported="$(for f in "${files[@]}"; do basename "$f" .jsonl; done | jq -Rsc 'split("\n") | map(select(. != ""))')"
 run_url="${GITHUB_SERVER_URL:-https://github.com}/${GITHUB_REPOSITORY:-local}/actions/runs/${GITHUB_RUN_ID:-0}"
 
 # Un control puede reportar más de una vez (SEC-02: Semgrep y SpotBugs): cuenta el peor resultado
@@ -56,6 +65,14 @@ counts="$(jq -r '.controls as $c
   | "\($o) pasan, \($w) avisos (warn), \($b) fallan (block)"' "$output")"
 summary "${counts}. Detalle de cada control en el resumen de su job y en las anotaciones."
 summary ""
+if ((${#files[@]} == 0)); then
+  summary "> [!WARNING]"
+  summary "> No llegó el resultado de ningún job: o no corrieron, o no pudieron subir su artifact \`twa-results-*\`"
+  summary "> (la cuota de artifacts de la cuenta, ver docs/reportes.md). El resultado del CI lo decide igual el estado"
+  summary "> de cada job; el detalle está en el resumen de cada uno."
+  summary ""
+  echo "::warning::No llegó el resultado de ningún job (¿cuota de artifacts?): la tabla sale sin resultados"
+fi
 summary "| Control | Severidad | Resultado | Detalle |"
 summary "|---|---|---|---|"
 jq -r '.controls[] | select(.result != "off")
