@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.4](https://github.com/andres-sacco/twa-engineering-standards/compare/v0.2.3...v0.2.4) (2026-11-28)
+
+
+### Correcciones
+
+* el resumen de twa-standards no falla si no llega ningún resultado ([e5db2ed](https://github.com/andres-sacco/twa-engineering-standards/commit/e5db2ede5e7457dbf3d91f3d0cfa6463e836f372))
+* el resumen de twa-standards no falla si no llega ningún resultado ([5fe7ca9](https://github.com/andres-sacco/twa-engineering-standards/commit/5fe7ca945b5688d06da32900eb61e47f421c1197))
+
 ## [0.2.3](https://github.com/andres-sacco/twa-engineering-standards/compare/v0.2.2...v0.2.3) (2026-11-28)
 
 
