@@ -9,8 +9,8 @@ por vez. Los controles nuevos entran en `warn`; pasan a `block` en cada repo seg
 | # | Repo | Tipo | Estado | Notas |
 |---|---|---|---|---|
 | 1 | twa-flights-catalog | service | **En `main` con `v0.2.4`** (2026-11-29), todo en `warn` | Ver [el piloto](#el-piloto-catalog) |
-| 2 | twa-flights-exchange-rates | service | **PR con `v0.2.4`** | `amount` y `rate` como `number` en los requests: API-02 queda en `warn`. Ver [exchange-rates](#exchange-rates) |
-| 3 | twa-flights-provider-alpha / -beta | service | — | Implementan `twa-flights-provider-contract`: misma configuración en los dos |
+| 2 | twa-flights-exchange-rates | service | **En `main` con `v0.2.4`** (2026-11-29), todo en `warn` | `amount` y `rate` como `number` en los requests: API-02 queda en `warn`. Ver [exchange-rates](#exchange-rates) |
+| 3 | twa-flights-provider-alpha / -beta | service | **PR con `v0.2.4`** | Implementan `twa-flights-provider-contract`: misma configuración en los dos. Ver [proveedores](#proveedores-alpha-y-beta) |
 | 4 | twa-flights-search | service | — | |
 | 5 | twa-flights-reservations | service | — | `X-Client-Id` duplicado y operaciones sin descripción en la spec |
 | 6 | twa-flights-provider-contract, twa-layered-rules, twa-hexagonal-rules | library | — | Sin imagen ni spec: `DKR-*` y `API-*` no aplican |
@@ -121,3 +121,29 @@ seguridad y de imagen, que miden el PR en GitHub.
 
 La spec para API-02 salió de levantar el servicio sin MongoDB (`MONGO_URL` a un puerto cerrado y sin
 `auto-index-creation`): `/v3/api-docs` no lee la base.
+
+Mergeado en `main` el 2026-11-29. La tabla de `twa-standards` del PR salió sin resultados (la cuota de artifacts no
+dejó subir ninguno), así que TST-01 sigue sin medir: `minLineCoverage` se ajusta con la primera corrida que tenga
+resultados. En esa tabla `BLD-03` apareció apagado, aunque `read-config.sh` con la misma configuración lo deja en
+`warn`: **a validar** con el resumen del job `config` de una corrida nueva.
+
+## Proveedores (alpha y beta)
+
+Los dos repos tienen la misma forma (un módulo, el contrato de `twa-flights-provider-contract`, Microcks para la
+aerolínea simulada) y recibieron los mismos cambios. Medido en local el 2026-11-29 sin Docker, como exchange-rates.
+
+| Control | alpha | beta | Qué se hizo |
+|---|---|---|---|
+| `BLD-01`, `BLD-02` | ✅ 89 tests | ✅ 81 tests | Solo unitarios: los de integración (Karate y `UpstreamContractIT` contra Microcks) necesitan Docker |
+| `BLD-03` | ✅ | ✅ | Ya tenían el enforcer |
+| `BLD-04` | ✅ | ✅ | — |
+| `TST-01` | **a medir en el PR** | **a medir en el PR** | Solo unitarios: 43,0 % y 42,8 %. Queda el default (60) |
+| `ARC-01`, `ARC-02` | ✅ 37 reglas | ✅ 37 reglas | — |
+| `API-01` | ✅ | ✅ | `karate.write` en `openapi.feature` |
+| `API-02` | ✅ | ✅ | Sin errores; 9 avisos en cada uno (4 operaciones sin `description` y 5 ejemplos que no cumplen su schema) |
+| `DEP-01` | ✅ | ✅ | `renovate.json`; no tenían Dependabot |
+| `WFL-01` | ✅ | ✅ | actionlint y zizmor sin hallazgos |
+
+Además se borró `.github/maven-settings.sh` de cada repo: el `settings.xml` con los servers de GitHub Packages
+(`github-twa-flights-provider-contract` y `github-twa-layered-rules`) lo arma `scripts/maven-settings.sh` de este
+repo, también para el build de la imagen. La spec salió de levantar el jar: el proveedor arranca sin la aerolínea.
