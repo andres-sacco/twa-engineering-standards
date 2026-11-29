@@ -76,8 +76,9 @@ jobs:
 * Una línea en el `openapi.feature` del `OpenApiIT` para que la spec quede en `target/openapi.json` (`API-01`, ver
   [openapi](openapi.md)).
 * `.github/maven-settings.sh` se borra: el `settings.xml` lo arma `scripts/maven-settings.sh` de este repo.
-* El check que se exige en la protección de `main` es **`ci / twa-standards`**: resume a todos los jobs y falla solo
-  si falló un control en `block`. El resto de la configuración del repo (secrets, alertas, etiqueta
+* El check que decide el merge es **`ci / twa-standards`**: resume a todos los jobs y falla solo si falló un control
+  en `block`. Sin protección de rama (los servicios, hoy) no lo exige GitHub: ver
+  [despliegue](despliegue.md#sin-protección-de-rama). El resto de la configuración del repo (secrets, alertas, etiqueta
   `api-breaking-change`) está en [despliegue](despliegue.md#qué-hace-falta-en-cada-repo).
 
 ### Inputs

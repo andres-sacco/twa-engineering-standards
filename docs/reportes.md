@@ -6,7 +6,7 @@ tablero muestra ese último resultado.
 
 ## El resumen del PR
 
-El job `twa-standards` (el check que se exige en la protección de la rama) deja en su resumen **una tabla con todos
+El job `twa-standards` (el check que decide el merge) deja en su resumen **una tabla con todos
 los controles**: severidad, resultado (✅, ⚠️ en warn, ❌ en block, ⏭️ sin evaluar, — sin resultado) y el detalle. Los
 apagados o que no aplican al tipo de repo van en una línea aparte. Un control en `block` que quedó sin evaluar porque
 un paso anterior en `warn` falló y lo salteó (API-02 sin la spec de API-01, SEC-03 sin el SBOM, DKR-03 sin la imagen)

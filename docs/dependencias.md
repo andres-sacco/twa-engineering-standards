@@ -35,8 +35,9 @@ que tienen su `renovate.json` (`RENOVATE_REQUIRE_CONFIG=required`): no abre PRs 
 | Versiones en scripts | Una línea `# renovate: datasource=… depName=…` antes de `VAR="x.y.z"` o `var: x.y.z` hace que Renovate la actualice (así se actualizan las herramientas de este repo: zizmor, actionlint, JaCoCo, el enforcer, Renovate) |
 | Commits | `chore(deps): actualiza <dependencia> a <versión>` |
 
-El automerge depende de que la rama principal **exija** el check `ci / twa-standards`: sin protección de rama, un
-patch se mergearía aunque el CI falle.
+El automerge depende de que la rama principal **exija** el check `ci / twa-standards`. Los servicios hoy no tienen
+protección de rama: qué pasa con el automerge está **a validar**
+([despliegue](despliegue.md#sin-protección-de-rama)).
 
 ## Renovate self-hosted
 

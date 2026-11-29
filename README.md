@@ -44,7 +44,8 @@ config ─┬─ style       BLD-01
                  └──→ twa-standards   una tabla con todos los controles; falla si falló uno en block
 ```
 
-`twa-standards` es el check que se exige en la protección de la rama principal. Además deja el artifact
+`twa-standards` es el check que decide el merge (exigido por la protección de la rama donde el plan de GitHub la
+permite; hoy no, ver [despliegue](docs/despliegue.md#sin-protección-de-rama)). Además deja el artifact
 `twa-results`, del que sale el tablero de todos los repos (`make report`, ver [reportes](docs/reportes.md)).
 
 ## Cómo lo adopta un repo
@@ -88,7 +89,8 @@ config ─┬─ style       BLD-01
    * un `renovate.json` que extiende el preset, y sin Dependabot para las versiones ([dependencias](docs/dependencias.md));
    * una línea de `karate.write` en su `OpenApiIT` para exportar la spec ([openapi](docs/openapi.md#api-01-exportar-la-spec));
    * Dependency graph y Dependabot alerts activados en la configuración del repo;
-   * el check `ci / twa-standards` requerido en la protección de `main`;
+   * el check `ci / twa-standards` requerido en la protección de `main`, donde el plan de GitHub la permite
+     ([despliegue](docs/despliegue.md#sin-protección-de-rama));
    * el repo agregado a [config/report.yml](config/report.yml), para que aparezca en el tablero.
 
 Inputs, diferencias con el CI actual y limitaciones: [docs/uso.md](docs/uso.md).
