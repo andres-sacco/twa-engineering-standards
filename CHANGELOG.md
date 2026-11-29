@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.6](https://github.com/andres-sacco/twa-engineering-standards/compare/v0.2.5...v0.2.6) (2026-11-29)
+
+
+### Documentación
+
+* proveedores en main y search en PR (etapa 9) ([fbc7149](https://github.com/andres-sacco/twa-engineering-standards/commit/fbc71493bb0943b32f54f136d8f7c7cfdbd65d31))
+* proveedores en main y search en PR (etapa 9) ([a7cd255](https://github.com/andres-sacco/twa-engineering-standards/commit/a7cd255aeb64c908059c3820e75f73f5a0fd13b7))
+
 ## [0.2.5](https://github.com/andres-sacco/twa-engineering-standards/compare/v0.2.4...v0.2.5) (2026-11-29)
 
 
