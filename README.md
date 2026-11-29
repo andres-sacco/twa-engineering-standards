@@ -12,8 +12,8 @@ La decisión está en
 de twa-platform. Las reglas de arquitectura **no** están acá: siguen en
 [twa-layered-rules](https://github.com/andres-sacco/twa-layered-rules); este repo las ejecuta y reporta.
 
-**Estado:** etapas 0 a 8 terminadas; la 9, el despliegue, empieza con catalog como piloto ([plan](docs/plan.md),
-[despliegue](docs/despliegue.md)). Último release: `v0.1.0`.
+**Estado:** etapas 0 a 8 terminadas; la 9, el despliegue, va por repo: catalog en `main` y exchange-rates en PR
+([plan](docs/plan.md), [despliegue](docs/despliegue.md)). Último release: `v0.2.4`.
 
 ## Qué revisa
 
@@ -44,7 +44,8 @@ config ─┬─ style       BLD-01
                  └──→ twa-standards   una tabla con todos los controles; falla si falló uno en block
 ```
 
-`twa-standards` es el check que se exige en la protección de la rama principal. Además deja el artifact
+`twa-standards` es el check que decide el merge (exigido por la protección de la rama donde el plan de GitHub la
+permite; hoy no, ver [despliegue](docs/despliegue.md#sin-protección-de-rama)). Además deja el artifact
 `twa-results`, del que sale el tablero de todos los repos (`make report`, ver [reportes](docs/reportes.md)).
 
 ## Cómo lo adopta un repo
@@ -88,7 +89,8 @@ config ─┬─ style       BLD-01
    * un `renovate.json` que extiende el preset, y sin Dependabot para las versiones ([dependencias](docs/dependencias.md));
    * una línea de `karate.write` en su `OpenApiIT` para exportar la spec ([openapi](docs/openapi.md#api-01-exportar-la-spec));
    * Dependency graph y Dependabot alerts activados en la configuración del repo;
-   * el check `ci / twa-standards` requerido en la protección de `main`;
+   * el check `ci / twa-standards` requerido en la protección de `main`, donde el plan de GitHub la permite
+     ([despliegue](docs/despliegue.md#sin-protección-de-rama));
    * el repo agregado a [config/report.yml](config/report.yml), para que aparezca en el tablero.
 
 Inputs, diferencias con el CI actual y limitaciones: [docs/uso.md](docs/uso.md).
@@ -118,7 +120,7 @@ make report         # tablero con el último resultado de cada repo (TWA_REPORT_
 |---|---|
 | **Adoptarlo** | |
 | [docs/uso.md](docs/uso.md) | Cómo un repo adopta `java-ci.yml`: su `ci.yml`, inputs, qué corre y qué cambia respecto del CI actual |
-| [docs/despliegue.md](docs/despliegue.md) | El orden de los repos, qué configurar en cada uno (branch protection, secrets, alertas) y el resultado del piloto con catalog |
+| [docs/despliegue.md](docs/despliegue.md) | El orden de los repos, qué configurar en cada uno (branch protection, secrets, alertas) y el resultado de cada repo (catalog, exchange-rates) |
 | **Qué revisa cada área** | |
 | [docs/seguridad.md](docs/seguridad.md) | Secretos, SAST, SBOM, vulnerabilidades y licencias: herramientas, reportes, cómo suprimir un hallazgo |
 | [docs/openapi.md](docs/openapi.md) | El contrato OpenAPI: cómo se exporta la spec, las reglas de Spectral, los cambios incompatibles y cómo aprobarlos |

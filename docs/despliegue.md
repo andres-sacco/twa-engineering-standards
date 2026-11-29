@@ -8,8 +8,8 @@ por vez. Los controles nuevos entran en `warn`; pasan a `block` en cada repo seg
 
 | # | Repo | Tipo | Estado | Notas |
 |---|---|---|---|---|
-| 1 | twa-flights-catalog | service | **Piloto: PR abierto, con `v0.1.0`** | Ver [el piloto](#el-piloto-catalog) |
-| 2 | twa-flights-exchange-rates | service | — | `amount` y `rate` como `number` en la spec: API-02 lo marca (`twa-amount-as-string`) |
+| 1 | twa-flights-catalog | service | **En `main` con `v0.2.4`** (2026-11-29), todo en `warn` | Ver [el piloto](#el-piloto-catalog) |
+| 2 | twa-flights-exchange-rates | service | **PR con `v0.2.4`** | `amount` y `rate` como `number` en los requests: API-02 queda en `warn`. Ver [exchange-rates](#exchange-rates) |
 | 3 | twa-flights-provider-alpha / -beta | service | — | Implementan `twa-flights-provider-contract`: misma configuración en los dos |
 | 4 | twa-flights-search | service | — | |
 | 5 | twa-flights-reservations | service | — | `X-Client-Id` duplicado y operaciones sin descripción en la spec |
@@ -37,14 +37,34 @@ En la configuración del repo (la hace quien administra el repo, no un PR):
 * **Secrets:** `PACKAGES_TOKEN` (ya está en los servicios). `RENOVATE_TOKEN` es de este repo y tiene que tener acceso
   al repo nuevo.
 * **Code security:** Dependency graph y Dependabot alerts activados (no las version updates).
-* **Branch protection de `main`** (o un ruleset): requerir el check **`ci / twa-standards`**, PR antes de mergear y la
-  rama al día. Si exigía los checks del `ci.yml` viejo (`Code style`, `Build and test`), se sacan: dejan de existir
-  con ese nombre y el PR quedaría esperando para siempre. Se cambia **después** del primer PR verde con el workflow
-  nuevo, para ver el nombre exacto del check.
+* **Branch protection de `main`:** hoy no se configura, ver [sin protección de rama](#sin-protección-de-rama).
 * Etiqueta `api-breaking-change` creada (la usa API-03 para aprobar un cambio incompatible).
 
 En este repo: agregar el repo a [config/report.yml](../config/report.yml) si no está, y actualizar la tabla de
 arriba.
+
+## Sin protección de rama
+
+Los servicios son repos privados de una cuenta en el plan Free de GitHub, que no tiene protección de ramas ni rulesets
+para repos privados (la API responde `403 Upgrade to GitHub Pro or make this repository public`). Decisión del
+2026-11-29: seguir así, sin pasar a GitHub Pro ni hacer públicos los repos.
+
+Qué implica:
+
+* `ci / twa-standards` es **informativo**: marca el PR en rojo o en verde, pero GitHub no impide mergearlo. Un control
+  en `block` frena el merge solo si quien mergea respeta el check: **no se mergea un PR con `ci / twa-standards` en
+  rojo**, y si un control en `block` está mal, se baja su severidad en `.twa-standards.yml` con `reason`, en un PR
+  aparte.
+* Los checks del `ci.yml` viejo (`Code style`, `Build and test`) no estaban exigidos, así que no hay nada que sacar.
+* El automerge de Renovate (patches de terceros, [dependencias](dependencias.md)) no tiene un check requerido que lo
+  frene. Renovate verifica que los checks del PR estén en verde antes de mergear, pero que lo haga igual sin protección
+  de rama está **a validar** con el primer patch que llegue a un servicio. Si mergea con el CI en rojo, se apaga el
+  automerge en esos repos.
+* Pasar a GitHub Pro (o hacer públicos los repos) habilita la protección: entonces se requiere `ci / twa-standards`,
+  PR antes de mergear y la rama al día, después del primer PR en verde con el workflow nuevo para ver el nombre exacto
+  del check. Pro también sube la cuota de artifacts de 500 MB a 1 GB ([reportes](reportes.md#artifacts-y-cuota)).
+
+## CODEOWNERS
 
 CODEOWNERS no se agrega todavía: con un solo mantenedor, exigir la revisión del dueño impide mergear los PRs propios.
 Cuando haya más de una persona, `.twa-standards.yml` y `.github/workflows/` pasan a tener dueño en cada repo, para que
@@ -76,5 +96,28 @@ las etapas 4 y 6):
 | `DEP-01` | ✅ | `renovate.json` |
 | `WFL-01` | ✅ | `ci.yml` pasa actionlint y zizmor sin hallazgos |
 
-Falta: el PR en catalog con el workflow corriendo en GitHub, la configuración del repo de arriba y dos semanas (o 10
-PRs) en `warn` antes de proponer qué pasa a `block`.
+Mergeado en `main` el 2026-11-29, con `v0.2.4`. Lo que el piloto encontró en este repo: el token de release-please
+([versionado](versionado.md)), la cuota de artifacts de la cuenta (retenciones más cortas, uploads que no frenan el
+CI, y el jar que dejó de subirse) y el resumen que fallaba cuando no llegaba ningún resultado (`v0.2.4`).
+
+Falta: la configuración del repo de arriba y dos semanas (o 10 PRs) en `warn` antes de proponer qué pasa a `block`.
+
+## exchange-rates
+
+Medido en local el 2026-11-29 sin Docker: no corrieron los tests de integración (Testcontainers) ni los controles de
+seguridad y de imagen, que miden el PR en GitHub.
+
+| Control | Resultado | Qué se hizo |
+|---|---|---|
+| `BLD-01`, `BLD-02` | ✅ (sin integración) | 139 tests unitarios |
+| `BLD-03` | ✅ | Ya tenía el enforcer con `requireJavaVersion` y `requireMavenVersion` |
+| `BLD-04` | ✅ | — |
+| `TST-01` | **a medir en el PR** | Solo unitarios: 85,9 % el loader y 43,8 % el servicio, que se cubre sobre todo con Karate. Queda el default (60) hasta ver la cobertura con integración |
+| `ARC-01`, `ARC-02` | ✅ 76 reglas | — |
+| `API-01` | ✅ | `karate.write` en `openapi.feature` |
+| `API-02` | ⚠️ 2 errores | `twa-amount-as-string`: `ConversionRequest.amount` y `ManualRateRequest.rate` son `number`. Pasarlos a string cambia el contrato de los requests: queda en `warn` (**a validar** con los consumidores de `/conversions`). Hay 4 avisos de ejemplos |
+| `DEP-01` | ✅ | `renovate.json`; no tenía Dependabot |
+| `WFL-01` | ✅ | actionlint y zizmor sin hallazgos |
+
+La spec para API-02 salió de levantar el servicio sin MongoDB (`MONGO_URL` a un puerto cerrado y sin
+`auto-index-creation`): `/v3/api-docs` no lee la base.
