@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.2.5](https://github.com/andres-sacco/twa-engineering-standards/compare/v0.2.4...v0.2.5) (2026-11-29)
+
+
+### Documentación
+
+* catalog en main y exchange-rates en PR (etapa 9) ([a65d313](https://github.com/andres-sacco/twa-engineering-standards/commit/a65d313fc15f90f9670515dc7b13d40f301d1f88))
+* catalog en main y exchange-rates en PR (etapa 9) ([73f405a](https://github.com/andres-sacco/twa-engineering-standards/commit/73f405a93947c3813836b32014e6233cadb36598))
+* los servicios siguen sin protección de rama ([20eb4d7](https://github.com/andres-sacco/twa-engineering-standards/commit/20eb4d7f8b8a7e81e96fdee7a62b48ff495b123f))
+
 ## [0.2.4](https://github.com/andres-sacco/twa-engineering-standards/compare/v0.2.3...v0.2.4) (2026-11-28)
 
 
