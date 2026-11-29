@@ -12,8 +12,8 @@ La decisión está en
 de twa-platform. Las reglas de arquitectura **no** están acá: siguen en
 [twa-layered-rules](https://github.com/andres-sacco/twa-layered-rules); este repo las ejecuta y reporta.
 
-**Estado:** etapas 0 a 8 terminadas; la 9, el despliegue, empieza con catalog como piloto ([plan](docs/plan.md),
-[despliegue](docs/despliegue.md)). Último release: `v0.1.0`.
+**Estado:** etapas 0 a 8 terminadas; la 9, el despliegue, va por repo: catalog en `main` y exchange-rates en PR
+([plan](docs/plan.md), [despliegue](docs/despliegue.md)). Último release: `v0.2.4`.
 
 ## Qué revisa
 
@@ -118,7 +118,7 @@ make report         # tablero con el último resultado de cada repo (TWA_REPORT_
 |---|---|
 | **Adoptarlo** | |
 | [docs/uso.md](docs/uso.md) | Cómo un repo adopta `java-ci.yml`: su `ci.yml`, inputs, qué corre y qué cambia respecto del CI actual |
-| [docs/despliegue.md](docs/despliegue.md) | El orden de los repos, qué configurar en cada uno (branch protection, secrets, alertas) y el resultado del piloto con catalog |
+| [docs/despliegue.md](docs/despliegue.md) | El orden de los repos, qué configurar en cada uno (branch protection, secrets, alertas) y el resultado de cada repo (catalog, exchange-rates) |
 | **Qué revisa cada área** | |
 | [docs/seguridad.md](docs/seguridad.md) | Secretos, SAST, SBOM, vulnerabilidades y licencias: herramientas, reportes, cómo suprimir un hallazgo |
 | [docs/openapi.md](docs/openapi.md) | El contrato OpenAPI: cómo se exporta la spec, las reglas de Spectral, los cambios incompatibles y cómo aprobarlos |

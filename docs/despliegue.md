@@ -8,8 +8,8 @@ por vez. Los controles nuevos entran en `warn`; pasan a `block` en cada repo seg
 
 | # | Repo | Tipo | Estado | Notas |
 |---|---|---|---|---|
-| 1 | twa-flights-catalog | service | **Piloto: PR abierto, con `v0.1.0`** | Ver [el piloto](#el-piloto-catalog) |
-| 2 | twa-flights-exchange-rates | service | — | `amount` y `rate` como `number` en la spec: API-02 lo marca (`twa-amount-as-string`) |
+| 1 | twa-flights-catalog | service | **En `main` con `v0.2.4`** (2026-11-29), todo en `warn` | Ver [el piloto](#el-piloto-catalog) |
+| 2 | twa-flights-exchange-rates | service | **PR con `v0.2.4`** | `amount` y `rate` como `number` en los requests: API-02 queda en `warn`. Ver [exchange-rates](#exchange-rates) |
 | 3 | twa-flights-provider-alpha / -beta | service | — | Implementan `twa-flights-provider-contract`: misma configuración en los dos |
 | 4 | twa-flights-search | service | — | |
 | 5 | twa-flights-reservations | service | — | `X-Client-Id` duplicado y operaciones sin descripción en la spec |
@@ -76,5 +76,28 @@ las etapas 4 y 6):
 | `DEP-01` | ✅ | `renovate.json` |
 | `WFL-01` | ✅ | `ci.yml` pasa actionlint y zizmor sin hallazgos |
 
-Falta: el PR en catalog con el workflow corriendo en GitHub, la configuración del repo de arriba y dos semanas (o 10
-PRs) en `warn` antes de proponer qué pasa a `block`.
+Mergeado en `main` el 2026-11-29, con `v0.2.4`. Lo que el piloto encontró en este repo: el token de release-please
+([versionado](versionado.md)), la cuota de artifacts de la cuenta (retenciones más cortas, uploads que no frenan el
+CI, y el jar que dejó de subirse) y el resumen que fallaba cuando no llegaba ningún resultado (`v0.2.4`).
+
+Falta: la configuración del repo de arriba y dos semanas (o 10 PRs) en `warn` antes de proponer qué pasa a `block`.
+
+## exchange-rates
+
+Medido en local el 2026-11-29 sin Docker: no corrieron los tests de integración (Testcontainers) ni los controles de
+seguridad y de imagen, que miden el PR en GitHub.
+
+| Control | Resultado | Qué se hizo |
+|---|---|---|
+| `BLD-01`, `BLD-02` | ✅ (sin integración) | 139 tests unitarios |
+| `BLD-03` | ✅ | Ya tenía el enforcer con `requireJavaVersion` y `requireMavenVersion` |
+| `BLD-04` | ✅ | — |
+| `TST-01` | **a medir en el PR** | Solo unitarios: 85,9 % el loader y 43,8 % el servicio, que se cubre sobre todo con Karate. Queda el default (60) hasta ver la cobertura con integración |
+| `ARC-01`, `ARC-02` | ✅ 76 reglas | — |
+| `API-01` | ✅ | `karate.write` en `openapi.feature` |
+| `API-02` | ⚠️ 2 errores | `twa-amount-as-string`: `ConversionRequest.amount` y `ManualRateRequest.rate` son `number`. Pasarlos a string cambia el contrato de los requests: queda en `warn` (**a validar** con los consumidores de `/conversions`). Hay 4 avisos de ejemplos |
+| `DEP-01` | ✅ | `renovate.json`; no tenía Dependabot |
+| `WFL-01` | ✅ | actionlint y zizmor sin hallazgos |
+
+La spec para API-02 salió de levantar el servicio sin MongoDB (`MONGO_URL` a un puerto cerrado y sin
+`auto-index-creation`): `/v3/api-docs` no lee la base.
