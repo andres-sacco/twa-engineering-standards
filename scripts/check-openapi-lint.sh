@@ -35,7 +35,7 @@ details=()
 for spec in "${reports}"/specs/*.json; do
   name="$(basename "$spec" .json)"
   # Sale con 1 si hay errores; el resultado se lee del JSON
-  npx --yes --quiet --package "@stoplight/spectral-cli@${SPECTRAL_VERSION}" -- spectral lint "$spec" \
+  npmtool spectral spectral lint "$spec" \
     --ruleset "$ruleset" --fail-severity error --quiet \
     -f json -o.json "${reports}/spectral-${name}.json" -f sarif -o.sarif "${reports}/spectral-${name}.sarif" || true
   if [[ ! -s "${reports}/spectral-${name}.json" ]]; then

@@ -16,7 +16,7 @@ permissions: {}
 jobs:
   release-please:
     name: Release PR
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     permissions:
       contents: write # crea el tag vX.Y.Z, el release y la rama del PR de release
       pull-requests: write # abre y actualiza el PR de release

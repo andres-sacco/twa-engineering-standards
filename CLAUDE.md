@@ -53,8 +53,17 @@ de arquitectura no van acá**: están en `../twa-layered-rules` (y `../twa-hexag
 - **Actions fijadas por SHA** con la versión en un comentario (`uses: actions/checkout@<sha> # v7.0.1`),
   `permissions: {}` arriba y lo mínimo por job, con un comentario si es escritura, y `persist-credentials: false`.
   Nada de `${{ }}` dentro de `run:`: pasar por `env:`. zizmor lo verifica.
-- **Versiones de herramientas fijadas** (`scripts/lib.sh`, `scripts/lint.sh` y `env:` de `java-ci.yml`), con un
-  comentario `# renovate: datasource=… depName=…` en la línea anterior para que Renovate las actualice. Nunca `latest`.
+- **Versiones de herramientas fijadas, con sus dependencias.** Nunca `latest` ni una versión sin fijar:
+  * Python (check-jsonschema, zizmor, semgrep, shellcheck): `tools/python/<herramienta>/requirements.in` con la
+    versión, y `requirements.txt` con todas las dependencias y sus hashes, generado con el comando que dice el `.in`.
+    Se corren con `pytool` (`scripts/lib.sh`).
+  * npm (Spectral, bats, Renovate): `tools/npm/<herramienta>/package.json` y su `package-lock.json`. Se corren con
+    `npmtool`.
+  * Docker, imágenes de Dockerfile y lo demás (`scripts/lib.sh`, `scripts/lint.sh`, `env:` de `java-ci.yml`): con un
+    comentario `# renovate: datasource=… depName=…` en la línea anterior. Las reglas de Semgrep van fijadas a un
+    commit de semgrep-rules (`SEMGREP_RULES_REF`).
+  * Los runners, por versión (`runs-on: ubuntu-26.04`), no `ubuntu-latest`.
+  Renovate actualiza todo eso.
 - **Compatibilidad:** lo que hace fallar un build que antes pasaba es un cambio incompatible (`docs/versionado.md`).
 - **Sin código de negocio** y sin reglas que pertenezcan a otro repo: las convenciones de las APIs están en
   `../twa-platform/docs/arquitectura.md`; acá solo se automatizan.
@@ -68,7 +77,7 @@ de arquitectura no van acá**: están en `../twa-layered-rules` (y `../twa-hexag
 ## Comandos
 
 ```bash
-make lint           # actionlint, zizmor, schema y sus casos, catálogo contra la política, shellcheck y tests (Docker, uvx o pipx, npx)
+make lint           # actionlint, zizmor, schema y sus casos, catálogo contra la política, shellcheck y tests (Docker, python3 con venv, npm)
 make test           # solo los tests de scripts/ (bats)
 make sample         # mvn verify del servicio de prueba (Java 25)
 make sample-image   # docker build del servicio de prueba

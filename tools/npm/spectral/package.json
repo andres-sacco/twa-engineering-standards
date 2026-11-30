@@ -1,0 +1,8 @@
+{
+  "name": "twa-tool-spectral",
+  "private": true,
+  "description": "Herramienta de twa-engineering-standards con sus dependencias fijadas (package-lock.json). La instala lib.sh (npmtool) con npm ci",
+  "dependencies": {
+    "@stoplight/spectral-cli": "6.17.1"
+  }
+}

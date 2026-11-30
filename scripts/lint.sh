@@ -1,16 +1,12 @@
 #!/usr/bin/env bash
 # make lint: valida los workflows, el schema de .twa-standards.yml y el catálogo de controles. Corre igual en local y
-# en CI. Necesita Docker (actionlint), yq (mikefarah, viene en los runners de GitHub) y uvx o pipx (zizmor,
-# check-jsonschema, shellcheck) y npx (renovate-config-validator, y bats en scripts/test.sh), con las versiones fijadas
+# en CI. Necesita Docker (actionlint), yq (mikefarah, viene en los runners de GitHub), python3 con venv (zizmor,
+# check-jsonschema, shellcheck: tools/python) y npm (renovate-config-validator, Spectral, bats: tools/npm), con las versiones fijadas
 # acá.
 set -euo pipefail
 
 # renovate: datasource=docker depName=rhysd/actionlint
 ACTIONLINT_VERSION="1.7.12"
-# renovate: datasource=pypi depName=shellcheck-py
-SHELLCHECK_VERSION="0.11.0.1"
-# renovate: datasource=npm depName=renovate
-RENOVATE_VERSION="44.236.5"
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
@@ -34,18 +30,18 @@ else
   fail "actionlint encontró problemas"
 fi
 
-section "Workflows: zizmor ${ZIZMOR_VERSION} (WFL-01)"
+section "Workflows: zizmor (WFL-01)"
 # Online si hay GH_TOKEN (en CI, el del workflow; en local: GH_TOKEN="$(gh auth token)" make lint)
 zizmor_args=(--no-progress)
 [[ -n "${GH_TOKEN:-}" ]] || zizmor_args+=(--offline)
-if pytool "zizmor==${ZIZMOR_VERSION}" zizmor "${zizmor_args[@]}" .github/workflows; then
+if pytool zizmor zizmor "${zizmor_args[@]}" .github/workflows; then
   ok "sin problemas"
 else
   fail "zizmor encontró problemas"
 fi
 
 section "Schema de .twa-standards.yml"
-jsonschema() { pytool "check-jsonschema==${CHECK_JSONSCHEMA_VERSION}" check-jsonschema "$@"; }
+jsonschema() { pytool check-jsonschema check-jsonschema "$@"; }
 if jsonschema --check-metaschema "$SCHEMA" >/dev/null; then
   ok "el schema es válido (JSON Schema 2020-12)"
 else
@@ -59,22 +55,23 @@ for f in schema/tests/invalid/*.yml; do
   if jsonschema --schemafile "$SCHEMA" "$f" >/dev/null 2>&1; then fail "debería ser inválido: $f"; else ok "inválido: $f"; fi
 done
 
+RENOVATE_VERSION="$(jq -r '.dependencies.renovate' tools/npm/renovate/package.json)"
 section "Renovate ${RENOVATE_VERSION}: preset y renovate.json"
-if npx --yes --quiet --package "renovate@${RENOVATE_VERSION}" -- renovate-config-validator --strict --no-global \
+if npmtool renovate renovate-config-validator --strict --no-global \
   renovate/default.json renovate.json >/dev/null 2>&1; then
   ok "válidos como configuración de repo"
 else
   fail "renovate-config-validator encontró problemas (correrlo a mano para ver el detalle)"
 fi
 if [[ "$(grep -oE 'renovate-version: \S+' .github/workflows/renovate.yml | cut -d' ' -f2)" != "$RENOVATE_VERSION" ]]; then
-  fail "renovate.yml y lint.sh usan versiones distintas de Renovate"
+  fail "renovate.yml y tools/npm/renovate/package.json usan versiones distintas de Renovate"
 fi
 
-section "Spectral ${SPECTRAL_VERSION}: config/spectral/twa.yaml contra config/spectral/tests"
+section "Spectral: config/spectral/twa.yaml contra config/spectral/tests"
 spectral_codes() {
   local out
   out="$(mktemp)"
-  npx --yes --quiet --package "@stoplight/spectral-cli@${SPECTRAL_VERSION}" -- spectral lint "$1" \
+  npmtool spectral spectral lint "$1" \
     --ruleset config/spectral/twa.yaml --fail-severity error --quiet -f json -o.json "$out" >/dev/null 2>&1 || true
   jq -r --argjson max "$2" '.[] | select(.severity <= $max) | .code' "$out" 2>/dev/null | sort -u
   rm -f "$out"
@@ -187,7 +184,7 @@ fi
 for f in scripts/*.sh; do
   bash -n "$f" || fail "sintaxis: $f"
 done
-if pytool "shellcheck-py==${SHELLCHECK_VERSION}" shellcheck scripts/*.sh; then
+if pytool shellcheck shellcheck scripts/*.sh; then
   ok "shellcheck"
 else
   fail "shellcheck encontró problemas"

@@ -7,21 +7,18 @@
 # awk y printf con punto decimal, sea cual sea el locale
 export LC_NUMERIC=C
 
-# Versiones fijadas de las herramientas que se corren con uvx o pipx, npx o Docker (las usan los scripts que cargan este archivo)
-# Renovate las actualiza por el comentario de la línea anterior (renovate/default.json, customManagers)
-# shellcheck disable=SC2034
-# renovate: datasource=pypi depName=check-jsonschema
-CHECK_JSONSCHEMA_VERSION="0.39.0"
-# shellcheck disable=SC2034
-# renovate: datasource=pypi depName=zizmor
-ZIZMOR_VERSION="1.33.1"
-# shellcheck disable=SC2034
-# renovate: datasource=pypi depName=semgrep
-SEMGREP_VERSION="1.185.0"
+# Versiones fijadas de las herramientas. Renovate las actualiza (renovate/default.json y el renovate.json de este repo):
+#   * Python (check-jsonschema, zizmor, semgrep, shellcheck): tools/python/<herramienta>/requirements.txt, con todas sus
+#     dependencias y sus hashes (pytool las instala con pip --require-hashes).
+#   * npm (Spectral, bats, Renovate): tools/npm/<herramienta>/package-lock.json (npmtool las instala con npm ci).
+#   * Docker (Gitleaks, Trivy…): abajo, con versión y digest, y un comentario `# renovate:` en la línea anterior.
 
+# Las reglas de Semgrep de SEC-02: semgrep/semgrep-rules fijado a un commit (rama@commit). El registry (p/java) no tiene
+# versiones: sus reglas cambian sin aviso y un build podía fallar sin que cambiara nada acá. No se copian a este repo
+# (la licencia de esas reglas no permite redistribuirlas): check-sast.sh las baja de GitHub en ese commit
 # shellcheck disable=SC2034
-# renovate: datasource=npm depName=@stoplight/spectral-cli
-SPECTRAL_VERSION="6.17.1"
+# renovate: datasource=git-refs depName=https://github.com/semgrep/semgrep-rules
+SEMGREP_RULES_REF="develop@a5ad1714f00c9f7fde980cab0ea1d6dc6d414fd2"
 
 # Imágenes de las herramientas que se corren con Docker: versión y digest (el digest cambia si alguien reescribe el tag)
 # shellcheck disable=SC2034
@@ -43,18 +40,48 @@ CONFTEST_VERSION="v0.71.1@sha256:0e77cdf7c1fcde035f3c579e4aaa6664ee2a8be5777eaa9
 STANDARDS_DIR="${STANDARDS_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 CATALOG="${STANDARDS_DIR}/config/controls.yml"
 
-# Corre una herramienta de Python con la versión fijada, con uvx o pipx
-pytool() {
-  local spec="$1"
-  shift
-  if command -v uvx >/dev/null 2>&1; then
-    uvx --quiet --from "$spec" "$@"
-  elif command -v pipx >/dev/null 2>&1; then
-    pipx run --spec "$spec" "$@"
-  else
-    echo "Hace falta uvx o pipx para correr $spec" >&2
-    return 127
+# Dónde quedan instaladas las herramientas: una carpeta por herramienta y versión de su lockfile, fuera del workspace
+tools_cache() { # tools_cache PREFIJO LOCKFILE
+  echo "${RUNNER_TEMP:-${HOME}/.cache}/twa-tools/${1}-$(sha256sum "$2" | cut -c1-16)"
+}
+
+# Corre una herramienta de Python de tools/python/<nombre>, con las versiones y los hashes de su requirements.txt (pip
+# --require-hashes: si un paquete no coincide, no se instala). Se instala una vez por máquina (en CI, una por job).
+pytool() { # pytool NOMBRE BINARIO [argumentos…]
+  local name="$1" bin="$2" req dir
+  shift 2
+  req="${STANDARDS_DIR}/tools/python/${name}/requirements.txt"
+  dir="$(tools_cache "py-${name}" "$req")"
+  if [[ ! -x "${dir}/bin/${bin}" ]]; then
+    rm -rf "$dir"
+    if ! python3 -m venv "$dir" >&2 ||
+      ! "${dir}/bin/pip" install --quiet --disable-pip-version-check --require-hashes --no-deps -r "$req" >&2; then
+      echo "No se pudo instalar ${name} (tools/python/${name}/requirements.txt): hace falta python3 con venv" >&2
+      rm -rf "$dir"
+      return 127
+    fi
   fi
+  "${dir}/bin/${bin}" "$@"
+}
+
+# Corre una herramienta de npm de tools/npm/<nombre>, con las versiones de su package-lock.json (npm ci). Se instala una
+# vez por máquina (en CI, una por job).
+npmtool() { # npmtool NOMBRE BINARIO [argumentos…]
+  local name="$1" bin="$2" src dir
+  shift 2
+  src="${STANDARDS_DIR}/tools/npm/${name}"
+  dir="$(tools_cache "npm-${name}" "${src}/package-lock.json")"
+  if [[ ! -x "${dir}/node_modules/.bin/${bin}" ]]; then
+    rm -rf "$dir"
+    mkdir -p "$dir"
+    cp "${src}/package.json" "${src}/package-lock.json" "$dir/"
+    if ! npm ci --prefix "$dir" --ignore-scripts --no-audit --no-fund --loglevel=error >&2; then
+      echo "No se pudo instalar ${name} (tools/npm/${name}/package-lock.json): hace falta npm" >&2
+      rm -rf "$dir"
+      return 127
+    fi
+  fi
+  "${dir}/node_modules/.bin/${bin}" "$@"
 }
 
 control_name() {

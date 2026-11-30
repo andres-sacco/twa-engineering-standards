@@ -19,7 +19,7 @@ if [[ ! -f "$CONFIG" ]]; then
   echo "::error file=${CONFIG}::Falta ${CONFIG}: cada repo declara al menos 'version: 1' y 'type' (ver el README de twa-engineering-standards)"
   exit 1
 fi
-if ! pytool "check-jsonschema==${CHECK_JSONSCHEMA_VERSION}" check-jsonschema --schemafile "$SCHEMA" "$CONFIG"; then
+if ! pytool check-jsonschema check-jsonschema --schemafile "$SCHEMA" "$CONFIG"; then
   echo "::error file=${CONFIG}::${CONFIG} no cumple el schema de twa-engineering-standards"
   exit 1
 fi
