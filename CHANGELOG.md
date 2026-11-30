@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/andres-sacco/twa-engineering-standards/compare/v0.2.12...v0.3.0) (2026-11-30)
+
+
+### Funcionalidades
+
+* endurece el gate, el automerge de Renovate y DKR-03 ([510225a](https://github.com/andres-sacco/twa-engineering-standards/commit/510225a116c474c12feca0407ebb72bab346dc8c))
+
 ## [0.2.12](https://github.com/andres-sacco/twa-engineering-standards/compare/v0.2.11...v0.2.12) (2026-11-30)
 
 
