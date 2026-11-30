@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.7](https://github.com/andres-sacco/twa-engineering-standards/compare/v0.2.6...v0.2.7) (2026-11-30)
+
+
+### Documentación
+
+* reservations en PR (etapa 9) ([104fbd9](https://github.com/andres-sacco/twa-engineering-standards/commit/104fbd916831ab26cddf1f7903ed953702472621))
+
 ## [0.2.6](https://github.com/andres-sacco/twa-engineering-standards/compare/v0.2.5...v0.2.6) (2026-11-29)
 
 
