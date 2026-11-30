@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.2.10](https://github.com/andres-sacco/twa-engineering-standards/compare/v0.2.9...v0.2.10) (2026-11-30)
+
+
+### Correcciones
+
+* read-config.sh ya no apaga controles al azar ([63460e6](https://github.com/andres-sacco/twa-engineering-standards/commit/63460e678af591d3c3f7b278959af7819e0ce925))
+* read-config.sh ya no apaga controles al azar ([12dcc1b](https://github.com/andres-sacco/twa-engineering-standards/commit/12dcc1b4e573bb374c6a6d8e7d03a6cace36bbaa))
+
+
+### Documentación
+
+* las librerías ya tienen Spotless (BLD-01) ([483a41e](https://github.com/andres-sacco/twa-engineering-standards/commit/483a41e8663c6b2e080973ca14da94a46579eae9))
+* los diez repos en main con java-ci.yml (etapa 9) ([94f1a32](https://github.com/andres-sacco/twa-engineering-standards/commit/94f1a328d139c8a968c43f5ba59dc8424f0cb656))
+
 ## [0.2.9](https://github.com/andres-sacco/twa-engineering-standards/compare/v0.2.8...v0.2.9) (2026-11-30)
 
 
