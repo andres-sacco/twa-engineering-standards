@@ -48,7 +48,9 @@ summary "|---|---|---|---|"
 
 while read -r id; do
   default="$(yq ".controls.\"${id}\".severity" "$CATALOG")"
-  if ! yq ".controls.\"${id}\".appliesTo[]" "$CATALOG" | grep -qx "$type"; then
+  # grep lee de un here-string y no de un pipe: con pipefail, si grep -q termina antes de que yq escriba la última
+  # línea, yq muere por SIGPIPE y el pipe "falla" (el control quedaba en off al azar)
+  if ! grep -qx "$type" <<<"$(yq ".controls.\"${id}\".appliesTo[]" "$CATALOG")"; then
     severities="$(jq -c --arg id "$id" '. + {($id): "off"}' <<<"$severities")"
     continue
   fi
@@ -61,7 +63,7 @@ while read -r id; do
   fi
   severities="$(jq -c --arg id "$id" --arg s "$effective" '. + {($id): $s}' <<<"$severities")"
   name="$(control_name "$id")"
-  if ! printf '%s\n' "${implemented_stages[@]}" | grep -qx "$(yq ".controls.\"${id}\".stage" "$CATALOG")"; then
+  if ! grep -qx "$(yq ".controls.\"${id}\".stage" "$CATALOG")" <<<"$(printf '%s\n' "${implemented_stages[@]}")"; then
     name="${name} _(todavía no corre)_"
   fi
   if [[ -n "$override" && "$override" != "$default" ]]; then
