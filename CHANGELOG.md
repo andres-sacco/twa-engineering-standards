@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/andres-sacco/twa-engineering-standards/compare/v0.3.0...v0.4.0) (2026-11-30)
+
+
+### Funcionalidades
+
+* Renovate mergea solo con todos los controles en verde, sin avisos ([6a9051c](https://github.com/andres-sacco/twa-engineering-standards/commit/6a9051cc477b9a7b7890c35754158b2a506645d0))
+
 ## [0.3.0](https://github.com/andres-sacco/twa-engineering-standards/compare/v0.2.12...v0.3.0) (2026-11-30)
 
 
