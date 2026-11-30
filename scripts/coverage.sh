@@ -37,6 +37,7 @@ jq -n --argjson pct "$pct" --argjson m "$missed" --argjson c "$covered" --argjso
 echo "Cobertura de líneas: ${pct}% (${covered}/${total})"
 
 status=0
+nobase="No comparado: no hay cobertura de la rama principal en la cache de Actions (todavía no hubo un push con java-ci.yml, o se borró tras 7 días sin uso). Se vuelve a guardar con el próximo push a la rama principal, o re-corriendo su última corrida"
 if [[ "$sev_min" != "off" ]]; then
   if awk -v p="$pct" -v m="$min" 'BEGIN { exit !(p >= m) }'; then
     report TST-01 "$sev_min" ok "${pct}% (mínimo ${min}%)" || status=1
@@ -47,7 +48,9 @@ fi
 
 if [[ "$sev_drop" != "off" ]]; then
   if [[ ! -s "$baseline" ]]; then
-    report TST-02 "$sev_drop" ok "Sin cobertura de la rama principal para comparar (se guarda al mergear)" || status=1
+    # Pasa (sin base no hay contra qué fallar), pero a la vista: un aviso y el detalle, no un ✅ mudo
+    echo "::notice title=TST-02 sin línea de base::${nobase}"
+    report TST-02 "$sev_drop" ok "⚠️ ${nobase}" || status=1
   else
     base="$(jq -r '.line' "$baseline")"
     drop="$(awk -v b="$base" -v p="$pct" 'BEGIN { printf "%.2f", b - p }')"

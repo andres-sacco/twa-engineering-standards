@@ -48,7 +48,10 @@ for spec in "${reports}"/specs/*.json; do
 done
 
 if ((${#compared[@]} == 0)); then
-  report API-03 "$severity" ok "Sin spec de la rama principal para comparar (se guarda en el primer push a esa rama)"
+  # Pasa (sin base no hay contra qué fallar), pero a la vista: un aviso y el detalle, no un ✅ mudo
+  nobase="No comparado: no hay spec de la rama principal en la cache de Actions (todavía no hubo un push con java-ci.yml, o se borró tras 7 días sin uso). Se vuelve a guardar con el próximo push a la rama principal, o re-corriendo su última corrida"
+  echo "::notice title=API-03 sin línea de base::${nobase}"
+  report API-03 "$severity" ok "⚠️ ${nobase}"
 elif ((total == 0)); then
   report API-03 "$severity" ok "Sin cambios incompatibles contra la rama principal (${compared[*]})"
 elif [[ "$approved" == "true" ]]; then

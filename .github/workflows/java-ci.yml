@@ -629,7 +629,10 @@ jobs:
           tags: ${{ env.IMAGE }}
           secret-files: maven-settings=${{ runner.temp }}/settings.xml
           cache-from: type=gha
-          cache-to: type=gha,mode=max
+          # Solo un push a la rama principal escribe la cache de capas: es lo que más ocupa de los 10 GB de cache del
+          # repo, y la cache de un PR solo le sirve a ese PR. Si se llena, GitHub borra primero lo menos usado, y ahí
+          # también viven las líneas de base de TST-02 y API-03
+          cache-to: ${{ (github.event_name == 'push' && github.ref_name == github.event.repository.default_branch) && 'type=gha,mode=max' || '' }}
       - name: DKR-01 Report
         if: ${{ !cancelled() && env.NEEDS_IMAGE == 'true' && fromJSON(needs.config.outputs.severities)['DKR-01'] != 'off' }}
         env:

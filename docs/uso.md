@@ -144,6 +144,13 @@ En cada push a la rama principal se guarda la cobertura en la cache de Actions
 (`twa-coverage-<working-directory>-<rama>-<sha>`); un PR la restaura y compara. La tolerancia es `maxDrop` (default
 0,5 puntos). Hasta el primer push a la rama principal con el workflow nuevo no hay contra qué comparar y TST-02 pasa.
 
+**La línea de base vive en la cache de Actions**, que GitHub borra después de 7 días sin uso o cuando el repo pasa
+los 10 GB (primero lo menos usado). Cada PR la usa al restaurarla, así que en un repo con actividad no vence; un repo
+sin pushes ni PRs por una semana la pierde. Sin base, el control **pasa** con el detalle "⚠️ No comparado" y un aviso
+en el PR: no hay contra qué fallar. Para regenerarla, re-correr la última corrida de la rama principal (Actions → la
+corrida del último push → *Re-run all jobs*) o esperar el próximo push. Solo un push a la rama principal escribe la
+cache de capas de Docker, que es lo que más la llena.
+
 El mínimo de TST-01 (default **60 %**) es provisorio: se ajusta con lo que midan los repos en `warn`
 (`docs/politica-de-severidades.md`).
 
