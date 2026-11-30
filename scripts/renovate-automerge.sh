@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# Check `Renovate automerge` de java-ci.yml, solo en los PRs de Renovate (ramas renovate/*): falla si un control con
-# `blocksAutomerge: true` en config/controls.yml (SEC-03, SEC-05, DKR-03) encontró algo, aunque esté en warn. Un patch
-# que trae una vulnerabilidad o una licencia no permitida no se mergea solo.
+# Check `Renovate automerge` de java-ci.yml, solo en los PRs de Renovate (ramas renovate/*): pasa solo si todo el
+# pipeline quedó en verde, sin avisos. Falla si algún control encontró algo, aunque esté en warn (⚠️), o si alguno que
+# corre no se pudo evaluar (sin resultado). Los apagados (off) no cuentan.
 # No es un check requerido: una persona puede mergear el PR igual. Renovate mergea solo con todos los checks del PR en
-# verde (platformAutomerge: false en renovate/default.json), así que este check rojo lo frena.
+# verde (platformAutomerge: false en renovate/default.json), así que este check rojo lo frena. Un aviso que ya estaba
+# en la rama principal también lo frena: hasta que se arregle o se suprima, los PRs de Renovate se mergean a mano.
 # Sin resultados (twa-results no se pudo subir o bajar) también falla: si no se sabe, no se mergea solo.
 # Uso: renovate-automerge.sh TWA_RESULTS_JSON
 set -euo pipefail
@@ -17,24 +18,25 @@ if [[ ! -s "$results" ]]; then
   exit 1
 fi
 
-blocking="$(yq -o=json -I=0 '[.controls | to_entries | .[] | select(.value.blocksAutomerge == true) | .key]' "$CATALOG")"
-mapfile -t found < <(jq -r --argjson ids "$blocking" \
-  '.controls[] | select(.id as $id | $ids | index($id)) | select(.result == "fail") | "\(.id): \(.detail)"' "$results")
+# Una línea por control que no quedó en verde: "ID (severidad): detalle"
+mapfile -t found < <(jq -r '.controls[] | select(.result != "off" and .result != "ok")
+  | "\(.id) (\(.severity)): \(if .result == "fail" then (.detail | if . == "" then "falló" else . end)
+     else "sin evaluar" end)"' "$results")
 
 summary "## Renovate automerge"
 summary ""
 if ((${#found[@]} == 0)); then
-  summary "Sin hallazgos en $(jq -r 'join(", ")' <<<"$blocking"): Renovate puede mergear solo si el resto de los checks está en verde."
-  echo "Sin hallazgos en los controles que frenan el automerge ($(jq -r 'join(", ")' <<<"$blocking"))"
+  summary "Todos los controles en verde, sin avisos: Renovate puede mergear solo si el resto de los checks también lo está."
+  echo "Todos los controles en verde, sin avisos"
   exit 0
 fi
 
-summary "Renovate **no** mergea solo este PR: estos controles encontraron algo (aunque estén en warn)."
+summary "Renovate **no** mergea solo este PR: estos controles no quedaron en verde (también cuentan los avisos en warn)."
 summary ""
 for f in "${found[@]}"; do
   summary "* ${f//|/\\|}"
   echo "::error title=Renovate automerge::${f}"
 done
 summary ""
-summary "Si el hallazgo ya estaba en la rama principal (no lo trae este PR), se puede mergear a mano."
+summary "Si el aviso ya estaba en la rama principal (no lo trae este PR), se puede mergear a mano."
 exit 1

@@ -5,9 +5,8 @@
 # severity: la severidad por defecto (off | warn | block). appliesTo: los tipos de repo donde corre (service, library).
 # stage: la etapa del plan (docs/plan.md) que lo implementa. Los controles de una etapa que no está en implementedStages
 # se pueden configurar pero todavía no corren. jobs: los jobs de java-ci.yml que lo informan (summary.sh los usa para
-# saber si un control en block quedó sin evaluar). blocksAutomerge: en los PRs de Renovate, un hallazgo del control
-# (aunque esté en warn) hace fallar el check `Renovate automerge` y Renovate no mergea solo. params: los parámetros por
-# defecto; los del .twa-standards.yml del repo se combinan encima.
+# saber si un control en block quedó sin evaluar). params: los parámetros por defecto; los del .twa-standards.yml del
+# repo se combinan encima.
 implementedStages: [1, 2, 3, 4, 5, 6, 7, 10]
 controls:
   BLD-01:
@@ -99,7 +98,6 @@ controls:
     severity: warn
     stage: 4
     jobs: [security]
-    blocksAutomerge: true
     appliesTo: [service, library]
     params:
       severities: [CRITICAL, HIGH]
@@ -116,7 +114,6 @@ controls:
     severity: warn
     stage: 4
     jobs: [security]
-    blocksAutomerge: true
     appliesTo: [service, library]
     params:
       # Ids SPDX permitidos. Una dependencia con varias licencias (doble licencia) pasa si al menos una está acá
@@ -191,7 +188,6 @@ controls:
     severity: warn
     stage: 6
     jobs: [image]
-    blocksAutomerge: true
     appliesTo: [service]
     params:
       severities: [CRITICAL, HIGH]

@@ -804,8 +804,8 @@ jobs:
           UNEVALUATED: ${{ steps.summary.outputs.unevaluated }}
         run: '"$STANDARDS_DIR/scripts/gate.sh" "$RESULTS" "$UNEVALUATED"'
 
-  # Solo en los PRs de Renovate (ramas renovate/*): falla si un control con blocksAutomerge en config/controls.yml
-  # (SEC-03, SEC-05, DKR-03) encontró algo, aunque esté en warn. No es el check que se exige: una persona puede mergear
+  # Solo en los PRs de Renovate (ramas renovate/*): falla si algún control encontró algo, aunque esté en warn, o no se
+  # pudo evaluar. Pasa solo con todo en verde, sin avisos. No es el check que se exige: una persona puede mergear
   # igual, pero Renovate mergea solo con todos los checks en verde (platformAutomerge: false en el preset)
   renovate-automerge:
     name: Renovate automerge
