@@ -11,16 +11,25 @@ severity="$1" java="$2"
 
 problems=()
 help="org.apache.maven.plugins:maven-help-plugin:${HELP_VERSION:?Falta HELP_VERSION (está en env: de java-ci.yml)}"
+effective_pom="$(mktemp)"
+trap 'rm -f "$effective_pom"' EXIT
+mvn -B -ntp -q "${help}:effective-pom" -Doutput="$effective_pom" >/dev/null 2>&1 || true
+
+# La versión de Java: la propiedad maven.compiler.release o, si el repo no la usa, <release> en la configuración de
+# maven-compiler-plugin (en cualquier módulo)
 release="$(mvn -B -ntp -q "${help}:evaluate" -Dexpression=maven.compiler.release -DforceStdout 2>/dev/null || true)"
+if [[ -z "$release" || "$release" == "null object or invalid expression" ]] && [[ -s "$effective_pom" ]]; then
+  release="$(yq -p=xml -oy '[.. | select(tag == "!!map" and .artifactId == "maven-compiler-plugin")
+    | .configuration.release | select(. != null)] | .[0] // ""' "$effective_pom")"
+fi
 if [[ "$release" != "$java" ]]; then
   problems+=("compila para Java '${release:-sin maven.compiler.release}' y .twa-standards.yml dice ${java}")
 fi
-effective_pom="$(mktemp)"
-mvn -B -ntp -q "${help}:effective-pom" -Doutput="$effective_pom" >/dev/null 2>&1 || true
 for rule in requireJavaVersion requireMavenVersion; do
-  grep -q "<${rule}>" "$effective_pom" || problems+=("maven-enforcer-plugin no tiene ${rule}")
+  if [[ ! -s "$effective_pom" ]] || (("$(xml_count "$effective_pom" "$rule")" == 0)); then
+    problems+=("maven-enforcer-plugin no tiene ${rule}")
+  fi
 done
-rm -f "$effective_pom"
 
 if ((${#problems[@]} == 0)); then
   report BLD-03 "$severity" ok "Java ${java}"

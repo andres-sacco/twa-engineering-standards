@@ -58,9 +58,34 @@ el repo consumidor:
 * Subir el default de un control de `warn` a `block` (ver la [política de severidades](politica-de-severidades.md)).
 * Cambiar el formato de `.twa-standards.yml` de forma que un archivo válido deje de serlo (`version` sube a `2`).
 * Subir la versión de Java por defecto.
+* Pedirle al `ci.yml` del repo un permiso más (`permissions:` de un job de `java-ci.yml`): GitHub rechaza el workflow
+  entero si el que llama no lo da.
 
 Agregar un control nuevo en `warn`, un input opcional o una regla de una herramienta que solo avisa **no** es
 incompatible.
+
+### Endurecer un control que algún repo tiene en `block`
+
+Un repo puede subir un control a `block` en su `.twa-standards.yml`. Para ese repo, endurecer el control hace fallar
+un build que antes pasaba, aunque el default siga en `warn`:
+
+* Subir un param por defecto que exige más (`minLineCoverage` de TST-01, `minVersions` de ARC-02, agregar
+  severidades a `severities` de SEC-03 o DKR-03, sacar una licencia de `allowedLicenses` de SEC-05).
+* Agregar una regla en `error` a `config/spectral/twa.yaml` (API-02) o una política a `config/conftest/dockerfile.rego`
+  (DKR-04).
+* Que el control mire más cosas: otra herramienta, más archivos o más tipos de paquete (DKR-03 con las librerías de la
+  imagen).
+* Subir la versión de una herramienta que encuentra más (Semgrep, Gitleaks, Hadolint): pasa también con Renovate.
+
+Cómo se publica:
+
+* Si **ningún** repo tiene ese control en `block` (se ve en `.twa-standards.yml` de cada repo, o en la columna de
+  severidad del tablero), no es incompatible: va como `feat:` o `fix:`.
+* Si alguno lo tiene, es incompatible: `feat!:` o `BREAKING CHANGE:` en el commit, que dice qué control cambia y
+  cómo. Antes de mergear, se corre el control nuevo sobre esos repos (los scripts corren en local, ver cada doc) y se
+  arreglan o se suprimen los hallazgos, para que la versión nueva no los rompa al llegar con Renovate.
+* En los dos casos, el CHANGELOG lo menciona con el id del control: Renovate abre el PR de la versión nueva en cada
+  repo, y quien lo revisa tiene que saber qué controles cambian.
 
 ## Cómo se publica un release
 

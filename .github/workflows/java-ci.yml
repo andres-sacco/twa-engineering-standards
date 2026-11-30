@@ -8,8 +8,8 @@ name: TWA Java CI
 # API-01, API-02, API-03) |
 # security (SEC-01, SEC-02 Semgrep, SEC-03, SEC-04, SEC-05) | image (DKR-01, DKR-02, DKR-03, DKR-04) |
 # repository (WFL-01, DEP-01, GOV-01, GOV-02)
-# → twa-standards. El último resume a los demás (una tabla con todos los controles y el artifact twa-results): es el
-# check que se exige en la protección de la rama.
+# → twa-standards → renovate-automerge (solo en ramas renovate/*). twa-standards resume a los demás (una tabla con
+# todos los controles y el artifact twa-results): es el check que se exige en la protección de la rama.
 on:
   workflow_call:
     inputs:
@@ -629,7 +629,10 @@ jobs:
           tags: ${{ env.IMAGE }}
           secret-files: maven-settings=${{ runner.temp }}/settings.xml
           cache-from: type=gha
-          cache-to: type=gha,mode=max
+          # Solo un push a la rama principal escribe la cache de capas: es lo que más ocupa de los 10 GB de cache del
+          # repo, y la cache de un PR solo le sirve a ese PR. Si se llena, GitHub borra primero lo menos usado, y ahí
+          # también viven las líneas de base de TST-02 y API-03
+          cache-to: ${{ (github.event_name == 'push' && github.ref_name == github.event.repository.default_branch) && 'type=gha,mode=max' || '' }}
       - name: DKR-01 Report
         if: ${{ !cancelled() && env.NEEDS_IMAGE == 'true' && fromJSON(needs.config.outputs.severities)['DKR-01'] != 'off' }}
         env:
@@ -799,14 +802,36 @@ jobs:
         env:
           RESULTS: ${{ toJSON(needs) }}
           UNEVALUATED: ${{ steps.summary.outputs.unevaluated }}
+        run: '"$STANDARDS_DIR/scripts/gate.sh" "$RESULTS" "$UNEVALUATED"'
+
+  # Solo en los PRs de Renovate (ramas renovate/*): falla si un control con blocksAutomerge en config/controls.yml
+  # (SEC-03, SEC-05, DKR-03) encontró algo, aunque esté en warn. No es el check que se exige: una persona puede mergear
+  # igual, pero Renovate mergea solo con todos los checks en verde (platformAutomerge: false en el preset)
+  renovate-automerge:
+    name: Renovate automerge
+    needs: [config, twa-standards]
+    if: always() && needs.config.result == 'success' && startsWith(github.head_ref, 'renovate/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: andres-sacco/twa-engineering-standards
+          ref: ${{ needs.config.outputs.standards-sha }}
+          path: .twa-standards
+          persist-credentials: false
+      - name: Standards
         run: |
-          failed="$(jq -r 'to_entries[] | select(.value.result == "failure" or .value.result == "cancelled") | .key' <<<"$RESULTS")"
-          if [[ -n "$failed" ]]; then
-            echo "::error::Fallaron: $(tr '\n' ' ' <<<"$failed")(los controles en block; ver el resumen de este job)"
-            exit 1
-          fi
-          if [[ -n "$UNEVALUATED" ]]; then
-            echo "::error::En block y sin evaluar: ${UNEVALUATED} (un paso anterior falló y los salteó; ver el resumen de este job)"
-            exit 1
-          fi
-          echo "Todos los controles en block pasaron. Los avisos (warn) están en el resumen de este job."
+          mv .twa-standards "$RUNNER_TEMP/twa-standards"
+          echo "STANDARDS_DIR=$RUNNER_TEMP/twa-standards" >>"$GITHUB_ENV"
+      # El twa-results.json que dejó el job twa-standards: el peor resultado de cada control
+      - name: Download twa-results
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: twa-results
+          path: ${{ runner.temp }}/twa-results-final
+      - name: Findings that block automerge
+        run: '"$STANDARDS_DIR/scripts/renovate-automerge.sh" "$RUNNER_TEMP/twa-results-final/twa-results.json"'

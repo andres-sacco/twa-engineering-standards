@@ -84,7 +84,8 @@ controls:
 En cada push a la rama principal la spec queda en la cache de Actions (`twa-openapi-<working-directory>-<rama>-<sha>`),
 como la cobertura de TST-02. Un PR la restaura y corre `oasdiff breaking`; cuentan los cambios de nivel `ERR` (sacar un
 endpoint o un campo de la respuesta, volver obligatorio un parámetro, cambiar un tipo…). Hasta el primer push con el
-workflow nuevo no hay contra qué comparar y API-03 pasa.
+workflow nuevo no hay contra qué comparar y API-03 pasa. Si la base se borra (7 días sin uso), API-03 pasa con
+"⚠️ No comparado" y un aviso: se regenera como la de TST-02 ([uso](uso.md#cobertura-contra-la-rama-principal-tst-02)).
 
 **Un cambio incompatible a propósito** se aprueba con la etiqueta `api-breaking-change` en el PR: API-03 pasa e
 informa los cambios. La etiqueta no avisa a nadie: antes se revisa a quién le pega (skill `impact` de twa-dev-flow) y

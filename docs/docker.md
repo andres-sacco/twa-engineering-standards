@@ -6,17 +6,23 @@ El job `Docker image` de `java-ci.yml` revisa el Dockerfile, construye la imagen
 |---|---|---|---|
 | `DKR-01` | block | Docker Buildx | La imagen construye (ya bloqueaba) |
 | `DKR-02` | warn | Hadolint | Buenas prácticas del Dockerfile, con shellcheck sobre los `RUN`. Cuentan `error` y `warning` |
-| `DKR-03` | warn | Trivy (imagen) | Vulnerabilidades CRITICAL y HIGH **con versión corregida** en los paquetes del sistema operativo (la imagen base) |
+| `DKR-03` | warn | Trivy (imagen) | Vulnerabilidades CRITICAL y HIGH **con versión corregida** en la imagen que se publica: los paquetes del sistema operativo (la imagen base) y las librerías Java del jar |
 | `DKR-04` | warn | Conftest + Trivy | Políticas TWA del Dockerfile y secretos en las capas de la imagen |
 
 La imagen se carga en el Docker del runner (`twa-ci/image:<sha>`) para escanearla; no sale del runner. Los reportes
 (JSON y SARIF de Hadolint, Trivy y Conftest) quedan en el artifact `docker-reports`.
 
-## DKR-03: solo el sistema operativo
+## DKR-03: la imagen que se publica
 
-Las dependencias Java del jar ya las revisa `SEC-03` sobre el SBOM. `DKR-03` mira solo los paquetes de la imagen base
-(`--pkg-types os`): lo que se arregla reconstruyendo con la base actualizada. Renovate fija la imagen base por digest
-y mergea solo los cambios de digest y patch (grupo `imágenes base`, ver [dependencias](dependencias.md)).
+`DKR-03` escanea la imagen construida con `--pkg-types os,library` y separa los hallazgos por origen:
+
+* **Sistema operativo** (los paquetes de la imagen base): se arreglan reconstruyendo con la base actualizada. Renovate
+  fija la imagen base por digest y mergea solo los cambios de digest y patch (grupo `imágenes base`, ver
+  [dependencias](dependencias.md)).
+* **Librerías del jar**: las mismas que revisa `SEC-03` sobre el SBOM, pero las que de verdad quedaron en la imagen. El
+  Dockerfile vuelve a compilar el jar (no usa el del job `Build and test`), así que lo que resuelve el pom y lo que se
+  publica pueden diferir. Una CVE que esté en los dos sale en `SEC-03` y en `DKR-03`; se suprime una vez, en
+  `.trivyignore.yaml`, que leen los dos.
 
 ## DKR-04: las políticas TWA
 
