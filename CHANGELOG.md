@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.12](https://github.com/andres-sacco/twa-engineering-standards/compare/v0.2.11...v0.2.12) (2026-11-30)
+
+
+### Documentación
+
+* API-02 de exchange-rates sin errores ([ec59b04](https://github.com/andres-sacco/twa-engineering-standards/commit/ec59b040bd523deb0e74e5b2f4d4b58a2a29b5d9))
+* API-02 de exchange-rates sin errores ([2b6f8cd](https://github.com/andres-sacco/twa-engineering-standards/commit/2b6f8cdeaba27e22157db24693937a8c3a3336da))
+
 ## [0.2.11](https://github.com/andres-sacco/twa-engineering-standards/compare/v0.2.10...v0.2.11) (2026-11-30)
 
 
