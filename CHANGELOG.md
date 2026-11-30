@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4.1](https://github.com/andres-sacco/twa-engineering-standards/compare/v0.4.0...v0.4.1) (2026-11-30)
+
+
+### Correcciones
+
+* fija los runners, las reglas de Semgrep y las dependencias de las herramientas ([5d14079](https://github.com/andres-sacco/twa-engineering-standards/commit/5d14079e31629078b2ed3871e94aad163ef859ad))
+* fija los runners, las reglas de Semgrep y las dependencias de las herramientas ([0b296dc](https://github.com/andres-sacco/twa-engineering-standards/commit/0b296dc112bd074a05006ca59fd412f5df0cd525))
+
 ## [0.4.0](https://github.com/andres-sacco/twa-engineering-standards/compare/v0.3.0...v0.4.0) (2026-11-30)
 
 
