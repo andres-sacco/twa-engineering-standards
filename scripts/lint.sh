@@ -134,11 +134,12 @@ for id in "${ids[@]}"; do
   for field in name tool stage appliesTo jobs; do
     [[ "$(yq ".controls.\"$id\" | has(\"$field\")" "$CATALOG")" == "true" ]] || fail "$id: falta '$field'"
   done
-  if yq ".controls.\"$id\".appliesTo[]" "$CATALOG" | grep -qvE '^(service|library)$'; then
+  # Here-strings y no pipes: con pipefail, grep -q puede terminar antes que yq y el SIGPIPE da un resultado falso
+  if grep -qvE '^(service|library)$' <<<"$(yq ".controls.\"$id\".appliesTo[]" "$CATALOG")"; then
     fail "$id: appliesTo solo admite service y library"
   fi
   # Los jobs de java-ci.yml que informan el control: summary.sh los usa para saber si uno en block quedó sin evaluar
-  if yq ".controls.\"$id\".jobs[]" "$CATALOG" | grep -qvE '^(style|build|security|image|repository)$'; then
+  if grep -qvE '^(style|build|security|image|repository)$' <<<"$(yq ".controls.\"$id\".jobs[]" "$CATALOG")"; then
     fail "$id: jobs solo admite style, build, security, image y repository"
   fi
 done
@@ -164,7 +165,7 @@ for id in "${ids[@]}"; do
   fi
 done
 for id in "${!policy_severity[@]}"; do
-  printf '%s\n' "${ids[@]}" | grep -qx "$id" || fail "$id está en ${POLICY} y no en el catálogo"
+  grep -qx "$id" <<<"$(printf '%s\n' "${ids[@]}")" || fail "$id está en ${POLICY} y no en el catálogo"
 done
 ok "${#policy_rows[@]} filas revisadas"
 
@@ -172,7 +173,7 @@ section "Ids usados en las configuraciones"
 for f in "${valid_files[@]}"; do
   while read -r id; do
     [[ -z "$id" ]] && continue
-    printf '%s\n' "${ids[@]}" | grep -qx "$id" || fail "$f: el control $id no está en el catálogo"
+    grep -qx "$id" <<<"$(printf '%s\n' "${ids[@]}")" || fail "$f: el control $id no está en el catálogo"
   done < <(yq '.controls // {} | keys | .[]' "$f")
 done
 ok "${#valid_files[@]} archivos revisados"

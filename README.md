@@ -12,8 +12,8 @@ La decisión está en
 de twa-platform. Las reglas de arquitectura **no** están acá: siguen en
 [twa-layered-rules](https://github.com/andres-sacco/twa-layered-rules); este repo las ejecuta y reporta.
 
-**Estado:** etapas 0 a 8 terminadas; la 9, el despliegue, va por repo: los servicios en `main` salvo search (en PR), las
-librerías en PR ([plan](docs/plan.md), [despliegue](docs/despliegue.md)). Último release: `v0.2.7`.
+**Estado:** etapas 0 a 8 terminadas; en la 9, los diez repos ya usan `java-ci.yml` y falta pasar los controles de `warn`
+a `block` ([plan](docs/plan.md), [despliegue](docs/despliegue.md)). Último release: `v0.2.8`.
 
 ## Qué revisa
 

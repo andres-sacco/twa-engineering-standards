@@ -6,14 +6,17 @@ por vez. Los controles nuevos entran en `warn`; pasan a `block` en cada repo seg
 
 ## Orden
 
+Los diez repos usan `java-ci.yml` en `main` desde el 2026-11-30. La versión de la tabla es la de la adopción: después la
+sube Renovate con un PR en cada repo (`v0.2.8` el 2026-11-30).
+
 | # | Repo | Tipo | Estado | Notas |
 |---|---|---|---|---|
 | 1 | twa-flights-catalog | service | **En `main` con `v0.2.4`** (2026-11-29), todo en `warn` | Ver [el piloto](#el-piloto-catalog) |
 | 2 | twa-flights-exchange-rates | service | **En `main` con `v0.2.4`** (2026-11-29), todo en `warn` | `amount` y `rate` como `number` en los requests: API-02 queda en `warn`. Ver [exchange-rates](#exchange-rates) |
 | 3 | twa-flights-provider-alpha / -beta | service | **En `main` con `v0.2.4`** (2026-11-29), todo en `warn` | Implementan `twa-flights-provider-contract`: misma configuración en los dos. Ver [proveedores](#proveedores-alpha-y-beta) |
-| 4 | twa-flights-search | service | **PR con `v0.2.5`** | Ver [search](#search) |
+| 4 | twa-flights-search | service | **En `main` con `v0.2.5`**, todo en `warn` | Ver [search](#search) |
 | 5 | twa-flights-reservations | service | **En `main` con `v0.2.5`**, todo en `warn` | `X-Client-Id` duplicado y operaciones sin descripción en la spec: avisos de API-02. Ver [reservations](#reservations) |
-| 6 | twa-flights-provider-contract, twa-layered-rules, twa-hexagonal-rules | library | **PR con `v0.2.7`** | Sin imagen ni spec: `DKR-*` y `API-*` no aplican. Pasan a Java 25. Ver [librerías](#librerías) |
+| 6 | twa-flights-provider-contract, twa-layered-rules, twa-hexagonal-rules | library | **En `main` con `v0.2.7`**, todo en `warn` | Sin imagen ni spec: `DKR-*` y `API-*` no aplican. Pasan a Java 25. Ver [librerías](#librerías) |
 
 Un repo empieza cuando el anterior tuvo al menos un push a `main` con el workflow nuevo y su `twa-standards` en verde.
 
@@ -123,9 +126,9 @@ La spec para API-02 salió de levantar el servicio sin MongoDB (`MONGO_URL` a un
 `auto-index-creation`): `/v3/api-docs` no lee la base.
 
 Mergeado en `main` el 2026-11-29. La tabla de `twa-standards` del PR salió sin resultados (la cuota de artifacts no
-dejó subir ninguno), así que TST-01 sigue sin medir: `minLineCoverage` se ajusta con la primera corrida que tenga
-resultados. En esa tabla `BLD-03` apareció apagado, aunque `read-config.sh` con la misma configuración lo deja en
-`warn`: **a validar** con el resumen del job `config` de una corrida nueva.
+dejó subir ninguno). En el CI de `main`, TST-01 midió 95,25 % con unitarios e integración: `minLineCoverage: 90`. El
+`BLD-03` apagado de la tabla del PR era un error de `read-config.sh`, que apagaba al azar los controles de servicios y
+librerías (`grep -q` en un pipe con `pipefail`): corregido en el release siguiente a `v0.2.8`.
 
 ## Proveedores (alpha y beta)
 
@@ -148,8 +151,8 @@ Además se borró `.github/maven-settings.sh` de cada repo: el `settings.xml` co
 (`github-twa-flights-provider-contract` y `github-twa-layered-rules`) lo arma `scripts/maven-settings.sh` de este
 repo, también para el build de la imagen. La spec salió de levantar el jar: el proveedor arranca sin la aerolínea.
 
-Mergeados en `main` el 2026-11-29. TST-01 sigue con el default (60) hasta anotar la cobertura con integración que
-mida el CI.
+Mergeados en `main` el 2026-11-29. En el CI de `main`, TST-01 midió 93,28 % (alpha) y 92,98 % (beta) con unitarios e
+integración: `minLineCoverage: 88` en los dos.
 
 ## search
 
@@ -171,6 +174,9 @@ local el 2026-11-29 sin Docker:
 
 La spec salió de levantar el servicio sin MongoDB, como en exchange-rates.
 
+Mergeado en `main` el 2026-11-30. En esa corrida TST-01 quedó apagado por el error de `read-config.sh` (ver
+[exchange-rates](#exchange-rates)): `minLineCoverage` sigue en el default hasta medirlo.
+
 ## reservations
 
 Misma forma que search y los mismos cambios, fijado a `v0.2.5`. Medido en local el 2026-11-29 sin Docker:
@@ -189,6 +195,10 @@ Misma forma que search y los mismos cambios, fijado a `v0.2.5`. Medido en local 
 
 La spec salió de levantar el servicio sin MongoDB, como en exchange-rates y search.
 
+Mergeado en `main` el 2026-11-30. En `main`, SEC-01 (en `block`) marcó las claves de desarrollo del cifrado de datos
+personales: son falsos positivos (el servicio no arranca con ellas en stg ni en prd) y se suprimieron en
+`.gitleaksignore`, cada una con su razón. TST-01 midió 92,89 %: `minLineCoverage: 88`.
+
 ## Librerías
 
 `twa-flights-provider-contract`, `twa-layered-rules` y `twa-hexagonal-rules`, con `type: library`: sin imagen, spec ni
@@ -206,7 +216,7 @@ Medido en local sin Docker (los tests no lo necesitan):
 
 | Control | contract | layered-rules | hexagonal-rules | Qué se hizo |
 |---|---|---|---|---|
-| `BLD-01` | off | off | off | Sin Spotless: `severity: off` con `reason` y `until: 2027-02-28` (agregarlo reformatea todo el código, va en un PR aparte) |
+| `BLD-01` | off → ✅ | off → ✅ | off → ✅ | No tenían Spotless: arrancaron con `severity: off` (con `reason` y `until`). Se agregó después, con el mismo formato que los servicios (palantir-java-format), en un PR aparte que reformateó todo el código |
 | `BLD-02` | ✅ 12 tests | ✅ 147 tests | ✅ 248 tests | — |
 | `BLD-03` | ⚠️ → ✅ | ⚠️ → ✅ | ⚠️ → ✅ | No tenían enforcer: `requireJavaVersion` (`[${maven.compiler.release},)`) y `requireMavenVersion` (`[3.9,)`) |
 | `BLD-04` | ✅ | ✅ | ✅ | — |
