@@ -12,7 +12,7 @@ por vez. Los controles nuevos entran en `warn`; pasan a `block` en cada repo seg
 | 2 | twa-flights-exchange-rates | service | **En `main` con `v0.2.4`** (2026-11-29), todo en `warn` | `amount` y `rate` como `number` en los requests: API-02 queda en `warn`. Ver [exchange-rates](#exchange-rates) |
 | 3 | twa-flights-provider-alpha / -beta | service | **En `main` con `v0.2.4`** (2026-11-29), todo en `warn` | Implementan `twa-flights-provider-contract`: misma configuración en los dos. Ver [proveedores](#proveedores-alpha-y-beta) |
 | 4 | twa-flights-search | service | **PR con `v0.2.5`** | Ver [search](#search) |
-| 5 | twa-flights-reservations | service | — | `X-Client-Id` duplicado y operaciones sin descripción en la spec |
+| 5 | twa-flights-reservations | service | **PR con `v0.2.5`** | `X-Client-Id` duplicado y operaciones sin descripción en la spec: avisos de API-02. Ver [reservations](#reservations) |
 | 6 | twa-flights-provider-contract, twa-layered-rules, twa-hexagonal-rules | library | — | Sin imagen ni spec: `DKR-*` y `API-*` no aplican |
 
 Un repo empieza cuando el anterior tuvo al menos un push a `main` con el workflow nuevo y su `twa-standards` en verde.
@@ -170,3 +170,21 @@ local el 2026-11-29 sin Docker:
 | `WFL-01` | ✅ | actionlint y zizmor sin hallazgos |
 
 La spec salió de levantar el servicio sin MongoDB, como en exchange-rates.
+
+## reservations
+
+Misma forma que search y los mismos cambios, fijado a `v0.2.5`. Medido en local el 2026-11-29 sin Docker:
+
+| Control | Resultado | Qué se hizo |
+|---|---|---|
+| `BLD-01`, `BLD-02` | ✅ (sin integración) | 144 tests unitarios |
+| `BLD-03` | ✅ | Ya tenía el enforcer |
+| `BLD-04` | ✅ | — |
+| `TST-01` | **a medir en el PR** | Solo unitarios: 53,0 %. Queda el default (60) |
+| `ARC-01`, `ARC-02` | ✅ 39 reglas | — |
+| `API-01` | ✅ | `karate.write` en `openapi.feature` |
+| `API-02` | ✅ | Sin errores; 16 avisos: 5 parámetros repetidos (`X-Client-Id`, `operation-parameters`), 5 respuestas sin ejemplo (`twa-response-examples`, las del histórico), 3 operaciones sin `description` y 3 ejemplos que no cumplen su schema |
+| `DEP-01` | ✅ | `renovate.json`; no tenía Dependabot |
+| `WFL-01` | ✅ | actionlint y zizmor sin hallazgos |
+
+La spec salió de levantar el servicio sin MongoDB, como en exchange-rates y search.
