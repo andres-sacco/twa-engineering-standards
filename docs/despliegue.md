@@ -12,8 +12,8 @@ por vez. Los controles nuevos entran en `warn`; pasan a `block` en cada repo seg
 | 2 | twa-flights-exchange-rates | service | **En `main` con `v0.2.4`** (2026-11-29), todo en `warn` | `amount` y `rate` como `number` en los requests: API-02 queda en `warn`. Ver [exchange-rates](#exchange-rates) |
 | 3 | twa-flights-provider-alpha / -beta | service | **En `main` con `v0.2.4`** (2026-11-29), todo en `warn` | Implementan `twa-flights-provider-contract`: misma configuración en los dos. Ver [proveedores](#proveedores-alpha-y-beta) |
 | 4 | twa-flights-search | service | **PR con `v0.2.5`** | Ver [search](#search) |
-| 5 | twa-flights-reservations | service | **PR con `v0.2.5`** | `X-Client-Id` duplicado y operaciones sin descripción en la spec: avisos de API-02. Ver [reservations](#reservations) |
-| 6 | twa-flights-provider-contract, twa-layered-rules, twa-hexagonal-rules | library | — | Sin imagen ni spec: `DKR-*` y `API-*` no aplican |
+| 5 | twa-flights-reservations | service | **En `main` con `v0.2.5`**, todo en `warn` | `X-Client-Id` duplicado y operaciones sin descripción en la spec: avisos de API-02. Ver [reservations](#reservations) |
+| 6 | twa-flights-provider-contract, twa-layered-rules, twa-hexagonal-rules | library | **PR con `v0.2.7`** | Sin imagen ni spec: `DKR-*` y `API-*` no aplican. Pasan a Java 25. Ver [librerías](#librerías) |
 
 Un repo empieza cuando el anterior tuvo al menos un push a `main` con el workflow nuevo y su `twa-standards` en verde.
 
@@ -188,3 +188,30 @@ Misma forma que search y los mismos cambios, fijado a `v0.2.5`. Medido en local 
 | `WFL-01` | ✅ | actionlint y zizmor sin hallazgos |
 
 La spec salió de levantar el servicio sin MongoDB, como en exchange-rates y search.
+
+## Librerías
+
+`twa-flights-provider-contract`, `twa-layered-rules` y `twa-hexagonal-rules`, con `type: library`: sin imagen, spec ni
+reglas de arquitectura. Fijadas a `v0.2.7`.
+
+**Pasan a Java 25.** Compilaban para 17 (contract) y 11 (las reglas, con los tests en 17) y probaban con JDK 17, 21 y
+25. `java-ci.yml` construye con el JDK del campo `java`, que tiene que ser el `maven.compiler.release` del pom (BLD-03):
+con `"11"` los tests de las reglas no compilan, y el `.mvn/jvm.config` de las tres solo arranca con JDK 24 o más. Como
+los seis servicios ya están en 25, las tres compilan para 25 y se construyen con JDK 25; se pierde la matriz de JDKs.
+Es un cambio incompatible para quien las use con Java anterior: el próximo release de cada una sube la versión menor
+(contract `0.6.0`, las reglas `0.2.0`; en `0.x` la menor marca lo incompatible). `release.yml` publica con JDK 25 (las
+reglas usaban 21).
+
+Medido en local sin Docker (los tests no lo necesitan):
+
+| Control | contract | layered-rules | hexagonal-rules | Qué se hizo |
+|---|---|---|---|---|
+| `BLD-01` | off | off | off | Sin Spotless: `severity: off` con `reason` y `until: 2027-02-28` (agregarlo reformatea todo el código, va en un PR aparte) |
+| `BLD-02` | ✅ 12 tests | ✅ 147 tests | ✅ 248 tests | — |
+| `BLD-03` | ⚠️ → ✅ | ⚠️ → ✅ | ⚠️ → ✅ | No tenían enforcer: `requireJavaVersion` (`[${maven.compiler.release},)`) y `requireMavenVersion` (`[3.9,)`) |
+| `BLD-04` | ✅ | ✅ | ✅ | — |
+| `TST-01` | ✅ 96,8 % | ✅ 99,6 % | ✅ 97,2 % | `minLineCoverage` en 90, 95 y 90 |
+| `DEP-01` | ✅ | ✅ | ✅ | `renovate.json`; las reglas tenían Dependabot (Maven y Actions, semanal): se borró `.github/dependabot.yml` |
+| `WFL-01` | ⚠️ → ✅ | ⚠️ → ✅ | ⚠️ → ✅ | `release.yml` tenía las actions por tag y el checkout con credenciales: fijadas por SHA y `persist-credentials: false` |
+
+Sin `PACKAGES_TOKEN`: no usan otras librerías TWA de GitHub Packages. Los controles de seguridad corren en el PR.

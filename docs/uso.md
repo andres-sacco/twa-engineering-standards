@@ -11,7 +11,7 @@ En la raíz del repo (o en `working-directory`). Lo mínimo:
 # yaml-language-server: $schema=https://raw.githubusercontent.com/andres-sacco/twa-engineering-standards/main/schema/twa-standards.schema.json
 version: 1
 type: service        # service | library
-java: "25"           # default 25; las librerías declaran la suya ("11", "17")
+java: "25"           # default 25: es el maven.compiler.release del pom y el JDK con el que se construye
 architecture: layered  # solo servicios: layered (twa-layered-rules, el default) | hexagonal (twa-hexagonal-rules)
 ```
 
