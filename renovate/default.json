@@ -23,6 +23,7 @@
   "commitMessageTopic": "{{depName}}",
   "commitMessageExtra": "a {{#if isPinDigest}}{{{newDigestShort}}}{{else}}{{#if isMajor}}{{prettyNewMajor}}{{else}}{{#if isSingleVersion}}{{prettyNewVersion}}{{else}}{{{newValue}}}{{/if}}{{/if}}{{/if}}",
   "minimumReleaseAge": "3 days",
+  "platformAutomerge": false,
   "internalChecksFilter": "strict",
   "vulnerabilityAlerts": {
     "description": "Un arreglo de seguridad sale enseguida, sin esperar el lunes ni los 3 días",
@@ -200,8 +201,7 @@
         "!andres-sacco/**"
       ],
       "automerge": true,
-      "automergeType": "pr",
-      "platformAutomerge": true
+      "automergeType": "pr"
     }
   ]
 }

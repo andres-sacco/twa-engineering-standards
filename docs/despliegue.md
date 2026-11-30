@@ -60,9 +60,9 @@ Qué implica:
   aparte.
 * Los checks del `ci.yml` viejo (`Code style`, `Build and test`) no estaban exigidos, así que no hay nada que sacar.
 * El automerge de Renovate (patches de terceros, [dependencias](dependencias.md)) no tiene un check requerido que lo
-  frene. Renovate verifica que los checks del PR estén en verde antes de mergear, pero que lo haga igual sin protección
-  de rama está **a validar** con el primer patch que llegue a un servicio. Si mergea con el CI en rojo, se apaga el
-  automerge en esos repos.
+  frene. Por eso el preset usa `platformAutomerge: false`: mergea Renovate, solo con todos los checks del PR en verde,
+  incluido `ci / Renovate automerge` ([dependencias](dependencias.md)). Está **a validar** con el primer patch que
+  llegue a un servicio. Si mergea con el CI en rojo, se apaga el automerge en esos repos.
 * Pasar a GitHub Pro (o hacer públicos los repos) habilita la protección: entonces se requiere `ci / twa-standards`,
   PR antes de mergear y la rama al día, después del primer PR en verde con el workflow nuevo para ver el nombre exacto
   del check. Pro también sube la cuota de artifacts de 500 MB a 1 GB ([reportes](reportes.md#artifacts-y-cuota)).

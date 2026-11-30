@@ -30,14 +30,15 @@ que tienen su `renovate.json` (`RENOVATE_REQUIRE_CONFIG=required`): no abre PRs 
 | Antigüedad mínima | Una versión nueva de terceros espera **3 días** antes del PR: protege de un release malicioso o retirado. Sin espera: las librerías TWA, twa-engineering-standards, los arreglos de seguridad y las imágenes de Docker (no informan la fecha) |
 | Grupos | `Spring Boot`; `plugins de Maven`; `dependencias de test`; `librerías TWA` (twa-layered-rules, twa-hexagonal-rules, provider-contract); `twa-engineering-standards`; `GitHub Actions` (una vez por mes); `imágenes base` |
 | Versiones mayores | Necesitan aprobación en el Dependency Dashboard (un issue que Renovate mantiene en cada repo). Java 26 en las imágenes base es una decisión de arquitectura (ADR-0003) |
-| Automerge | Solo **patch de terceros** e **imágenes base de los Dockerfile** (digest y patch, manager `dockerfile`), cuando el check requerido de la rama pasa. Nunca las librerías TWA ni `java-ci.yml`: pueden cambiar el resultado del CI a propósito. Las imágenes de las herramientas (Gitleaks, Trivy… en `scripts/lib.sh`) y de `docker-compose` no se mergean solas. **Este repo no mergea nada solo** (su `renovate.json`): una herramienta o una action nueva cambia el CI de todos los repos |
+| Automerge | Solo **patch de terceros** e **imágenes base de los Dockerfile** (digest y patch, manager `dockerfile`), y solo con **todos** los checks del PR en verde: lo mergea Renovate, no el auto-merge de GitHub (`platformAutomerge: false`). El check `ci / Renovate automerge` falla si SEC-03, SEC-05 o DKR-03 encontraron algo, aunque estén en `warn` (`blocksAutomerge` en `config/controls.yml`): un patch que trae una vulnerabilidad o una licencia no permitida no se mergea solo. Nunca las librerías TWA ni `java-ci.yml`: pueden cambiar el resultado del CI a propósito. Las imágenes de las herramientas (Gitleaks, Trivy… en `scripts/lib.sh`) y de `docker-compose` no se mergean solas. **Este repo no mergea nada solo** (su `renovate.json`): una herramienta o una action nueva cambia el CI de todos los repos |
 | Fijado | Las actions y las imágenes de Docker se fijan por digest (`helpers:pinGitHubActionDigests`, `docker:pinDigests`), con la versión en el comentario |
 | Versiones en scripts | Una línea `# renovate: datasource=… depName=…` antes de `VAR="x.y.z"` o `var: x.y.z` hace que Renovate la actualice (así se actualizan las herramientas de este repo: zizmor, actionlint, JaCoCo, el enforcer, Renovate) |
 | Commits | `chore(deps): actualiza <dependencia> a <versión>` |
 
-El automerge depende de que la rama principal **exija** el check `ci / twa-standards`. Los servicios hoy no tienen
-protección de rama: qué pasa con el automerge está **a validar**
-([despliegue](despliegue.md#sin-protección-de-rama)).
+El automerge no depende de la protección de rama, que los servicios hoy no tienen
+([despliegue](despliegue.md#sin-protección-de-rama)): con `platformAutomerge: false` mergea Renovate, en una de sus
+corridas, y solo si todos los checks del PR terminaron en verde. Que lo haga así en un servicio está **a validar** con
+el primer patch que llegue.
 
 ## Renovate self-hosted
 

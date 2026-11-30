@@ -142,6 +142,10 @@ for id in "${ids[@]}"; do
   if grep -qvE '^(style|build|security|image|repository)$' <<<"$(yq ".controls.\"$id\".jobs[]" "$CATALOG")"; then
     fail "$id: jobs solo admite style, build, security, image y repository"
   fi
+  if [[ "$(yq ".controls.\"$id\" | has(\"blocksAutomerge\")" "$CATALOG")" == "true" ]] &&
+    [[ "$(yq ".controls.\"$id\".blocksAutomerge | type" "$CATALOG")" != "!!bool" ]]; then
+    fail "$id: blocksAutomerge tiene que ser true o false"
+  fi
 done
 [[ "$(yq '.implementedStages | type' "$CATALOG")" == "!!seq" ]] || fail "implementedStages tiene que ser una lista de etapas"
 ok "${#ids[@]} controles"
