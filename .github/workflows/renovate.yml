@@ -25,7 +25,7 @@ jobs:
     name: Renovate
     # Solo en este repo: un fork no tiene los secrets
     if: github.repository == 'andres-sacco/twa-engineering-standards'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     # Renovate usa RENOVATE_TOKEN, no el GITHUB_TOKEN del workflow
     permissions: {}
     steps:

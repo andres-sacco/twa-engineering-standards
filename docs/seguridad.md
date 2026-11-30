@@ -7,14 +7,22 @@ corre dentro del runner: no hay servidor ni servicio externo (SonarQube quedó a
 | Control | Severidad | Herramienta | Qué revisa | Dónde corre |
 |---|---|---|---|---|
 | `SEC-01` | **block** | Gitleaks | Secretos en los archivos del repo y en los commits nuevos (los del PR, o los del push) | `Security`, en la raíz del repo |
-| `SEC-02` | warn | Semgrep CE | Código fuente con las reglas `p/java` (sin `src/test`) | `Security` |
+| `SEC-02` | warn | Semgrep CE | Código fuente con las reglas de `java/` de [semgrep-rules](https://github.com/semgrep/semgrep-rules), fijadas a un commit (sin `src/test`) | `Security` |
 | `SEC-02` | warn | SpotBugs + FindSecBugs | Bytecode compilado, solo la categoría SECURITY | `Build and test`, después de `mvn verify` |
 | `SEC-04` | warn | CycloneDX Maven plugin | SBOM de las dependencias que llegan al artefacto (sin las de test) | `Security` |
 | `SEC-03` | warn | Trivy | Vulnerabilidades CRITICAL y HIGH **con versión corregida**, sobre el SBOM | `Security` |
 | `SEC-05` | warn | El SBOM y la lista permitida | Licencias fuera de la lista permitida o sin licencia | `Security` |
 
 Ningún repo tiene que tocar su pom: SpotBugs, FindSecBugs y CycloneDX se agregan por línea de comandos, como JaCoCo.
-Gitleaks y Trivy corren con Docker, fijados por versión y digest (`scripts/lib.sh`); Semgrep con `pipx`/`uvx`.
+Gitleaks y Trivy corren con Docker, fijados por versión y digest (`scripts/lib.sh`); Semgrep en un entorno de Python
+con sus dependencias fijadas y verificadas por hash (`tools/python/semgrep`).
+
+**Las reglas de Semgrep van fijadas a un commit** de semgrep-rules (`SEMGREP_RULES_REF` en `scripts/lib.sh`), que
+`check-sast.sh` baja de GitHub en cada corrida. Antes se usaba el paquete `p/java` del registry, que no tiene versiones:
+sus reglas cambiaban sin aviso y un build podía pasar a tener hallazgos sin que cambiara nada. Las reglas no se copian
+a este repo porque su licencia no permite redistribuirlas. Un repo puede sumar reglas en `params.semgrepConfigs` de
+SEC-02 (del registry, `p/…`, o archivos propios); esas no quedan fijadas. `params.semgrepRules` elige las carpetas de
+semgrep-rules (default `java`).
 
 ## Reportes
 
@@ -68,7 +76,7 @@ vulnerabilities:
 
 ## Probarlo en local
 
-Con Docker, Java 25, Maven, `jq`, `yq` y `uvx`, en la raíz del repo que se quiere revisar (los reportes quedan en
+Con Docker, Java 25, Maven, `jq`, `yq`, `curl`, python3 con venv y npm, en la raíz del repo que se quiere revisar (los reportes quedan en
 `target/twa-reports`):
 
 ```bash

@@ -1,0 +1,8 @@
+{
+  "name": "twa-tool-bats",
+  "private": true,
+  "description": "Herramienta de twa-engineering-standards con sus dependencias fijadas (package-lock.json). La instala lib.sh (npmtool) con npm ci",
+  "dependencies": {
+    "bats": "1.13.0"
+  }
+}

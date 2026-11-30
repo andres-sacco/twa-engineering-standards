@@ -57,6 +57,9 @@ twa-engineering-standards/
 
 ## Decisiones de la etapa 4
 
+* **Reglas de Semgrep fijadas a un commit** de semgrep-rules (desde el 2026-11-30), no el paquete `p/java` del
+  registry, que no tiene versiones. Las mismas herramientas (Semgrep, zizmor, check-jsonschema, Spectral…) van con
+  todas sus dependencias fijadas: `tools/python` con hashes y `tools/npm` con lockfile.
 * **SonarQube afuera.** La edición Community no analiza PRs ni ramas (no puede bloquear un PR), necesita un servidor
   propio, y lo que cubriría de esta etapa (SAST) ya lo hacen Semgrep y SpotBugs. Si hace falta un tablero, entra en la
   etapa 8 leyendo los SARIF.

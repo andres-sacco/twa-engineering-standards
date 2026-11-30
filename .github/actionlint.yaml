@@ -1,0 +1,6 @@
+# Configuración de actionlint (make lint).
+self-hosted-runner:
+  # No es un runner propio: es la imagen de GitHub que hoy usa ubuntu-latest, fijada en los workflows. actionlint
+  # 1.7.12 todavía no la conoce; se saca de acá cuando una versión de actionlint la incluya
+  labels:
+    - ubuntu-26.04

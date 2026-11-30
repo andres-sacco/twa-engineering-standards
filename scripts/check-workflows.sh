@@ -17,7 +17,7 @@ fi
 # known-vulnerable-actions); sin token, solo las que no necesitan red
 args=(--no-progress --format=github)
 [[ -n "${GH_TOKEN:-}" ]] || args+=(--offline)
-if pytool "zizmor==${ZIZMOR_VERSION}" zizmor "${args[@]}" .github/workflows; then
+if pytool zizmor zizmor "${args[@]}" .github/workflows; then
   report WFL-01 "$severity" ok ""
 else
   report WFL-01 "$severity" fail "zizmor encontró problemas en .github/workflows: ver las anotaciones y https://docs.zizmor.sh/audits/"

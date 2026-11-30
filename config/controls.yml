@@ -90,8 +90,11 @@ controls:
     jobs: [build, security]
     appliesTo: [service, library]
     params:
-      # Reglas de Semgrep (registry o archivos del repo). Se excluyen los tests (src/test)
-      semgrepConfigs: [p/java]
+      # Carpetas de semgrep/semgrep-rules, en el commit fijado en scripts/lib.sh (SEMGREP_RULES_REF). Se excluyen los
+      # tests (src/test)
+      semgrepRules: [java]
+      # Reglas extra, sin fijar: del registry (p/…) o archivos del repo
+      semgrepConfigs: []
   SEC-03:
     name: Vulnerabilidades CRITICAL/HIGH con versión corregida en dependencias
     tool: Trivy (sobre el SBOM)
