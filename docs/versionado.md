@@ -68,8 +68,9 @@ incompatible.
    cambio incompatible). Los PR se mergean con squash, con el título del PR como mensaje.
 2. release-please mantiene abierto un PR `chore: release X.Y.Z` con el `CHANGELOG.md` y la versión.
 3. Al mergear ese PR se crean el tag `vX.Y.Z` y el release de GitHub. El PR de release
-   también actualiza el default de `standards-ref` en `java-ci.yml` (la línea marcada con `x-release-please-version`),
-   así el workflow de un release lee los scripts y el catálogo de ese mismo release.
+   también actualiza las líneas marcadas con `x-release-please-version`: el default de `standards-ref` en
+   `java-ci.yml`, así el workflow de un release lee los scripts y el catálogo de ese mismo release, y el último release
+   en el README (en un comentario HTML, que no se ve).
 
 ### El token de release-please
 
