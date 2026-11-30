@@ -128,7 +128,7 @@ La spec para API-02 salió de levantar el servicio sin MongoDB (`MONGO_URL` a un
 Mergeado en `main` el 2026-11-29. La tabla de `twa-standards` del PR salió sin resultados (la cuota de artifacts no
 dejó subir ninguno). En el CI de `main`, TST-01 midió 95,25 % con unitarios e integración: `minLineCoverage: 90`. El
 `BLD-03` apagado de la tabla del PR era un error de `read-config.sh`, que apagaba al azar los controles de servicios y
-librerías (`grep -q` en un pipe con `pipefail`): corregido en el release siguiente a `v0.2.8`.
+librerías (`grep -q` en un pipe con `pipefail`): corregido en `v0.2.10`.
 
 ## Proveedores (alpha y beta)
 
