@@ -187,7 +187,7 @@ controls:
     appliesTo: [service]
   DKR-03:
     name: Vulnerabilidades CRITICAL/HIGH con fix en la imagen
-    tool: Trivy (image, paquetes del sistema operativo)
+    tool: Trivy (image, sistema operativo y librerías del jar)
     severity: warn
     stage: 6
     jobs: [image]
