@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.9](https://github.com/andres-sacco/twa-engineering-standards/compare/v0.2.8...v0.2.9) (2026-11-30)
+
+
+### Correcciones
+
+* Renovate busca las librerías TWA en GitHub Packages y a cualquie… ([4d7b683](https://github.com/andres-sacco/twa-engineering-standards/commit/4d7b6834c27c64dbfce00278838813fbdcde3300))
+* Renovate busca las librerías TWA en GitHub Packages y a cualquier hora ([4785e13](https://github.com/andres-sacco/twa-engineering-standards/commit/4785e13a8e680cd7147c621f1f567df907e93da3))
+
 ## [0.2.8](https://github.com/andres-sacco/twa-engineering-standards/compare/v0.2.7...v0.2.8) (2026-11-30)
 
 
