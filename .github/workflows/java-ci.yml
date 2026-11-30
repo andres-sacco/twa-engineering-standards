@@ -802,17 +802,7 @@ jobs:
         env:
           RESULTS: ${{ toJSON(needs) }}
           UNEVALUATED: ${{ steps.summary.outputs.unevaluated }}
-        run: |
-          failed="$(jq -r 'to_entries[] | select(.value.result == "failure" or .value.result == "cancelled") | .key' <<<"$RESULTS")"
-          if [[ -n "$failed" ]]; then
-            echo "::error::Fallaron: $(tr '\n' ' ' <<<"$failed")(los controles en block; ver el resumen de este job)"
-            exit 1
-          fi
-          if [[ -n "$UNEVALUATED" ]]; then
-            echo "::error::En block y sin evaluar: ${UNEVALUATED} (un paso anterior falló y los salteó; ver el resumen de este job)"
-            exit 1
-          fi
-          echo "Todos los controles en block pasaron. Los avisos (warn) están en el resumen de este job."
+        run: '"$STANDARDS_DIR/scripts/gate.sh" "$RESULTS" "$UNEVALUATED"'
 
   # Solo en los PRs de Renovate (ramas renovate/*): falla si un control con blocksAutomerge en config/controls.yml
   # (SEC-03, SEC-05, DKR-03) encontró algo, aunque esté en warn. No es el check que se exige: una persona puede mergear

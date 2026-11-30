@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # make lint: valida los workflows, el schema de .twa-standards.yml y el catálogo de controles. Corre igual en local y
 # en CI. Necesita Docker (actionlint), yq (mikefarah, viene en los runners de GitHub) y uvx o pipx (zizmor,
-# check-jsonschema, shellcheck) y npx (renovate-config-validator), con las versiones fijadas acá.
+# check-jsonschema, shellcheck) y npx (renovate-config-validator, y bats en scripts/test.sh), con las versiones fijadas
+# acá.
 set -euo pipefail
 
 # renovate: datasource=docker depName=rhysd/actionlint
@@ -194,6 +195,13 @@ if pytool "shellcheck-py==${SHELLCHECK_VERSION}" shellcheck scripts/*.sh; then
   ok "shellcheck"
 else
   fail "shellcheck encontró problemas"
+fi
+
+section "Tests de los scripts (tests/, bats)"
+if ./scripts/test.sh; then
+  ok "pasan"
+else
+  fail "fallan tests de tests/ (make test para ver solo esos)"
 fi
 
 if ((errors > 0)); then

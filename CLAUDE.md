@@ -26,10 +26,14 @@ de arquitectura no van acá**: están en `../twa-layered-rules` (y `../twa-hexag
   `coverage.sh`, `check-workflows.sh`, `check-renovate.sh`, `check-secrets.sh`, `check-sast.sh`, `check-spotbugs.sh`,
   `sbom.sh`, `check-vulnerabilities.sh`, `check-licenses.sh`, `openapi-export.sh`, `check-openapi-lint.sh`,
   `check-openapi-breaking.sh`, `check-dockerfile.sh`, `check-image.sh`, `check-docker-policies.sh`,
-  `check-suppressions.sh`), `summary.sh` (resumen del job twa-standards), `renovate-automerge.sh` (el check que frena
+  `check-suppressions.sh`), `summary.sh` (resumen del job twa-standards), `gate.sh` (si twa-standards falla),
+  `renovate-automerge.sh` (el check que frena
   el automerge de Renovate), `report.sh` (tablero), `maven-settings.sh`
   y `lint.sh`. `report` también deja el resultado en JSON (`record`): un control nuevo no necesita nada más para
   aparecer en el resumen y en el tablero.
+- `tests/`: tests de los scripts con bats (`gate.sh`, `summary.sh`, `coverage.sh`, `lib.sh`, `check-suppressions.sh`,
+  `renovate-automerge.sh`), con datos de ejemplo en un directorio temporal. `scripts/test.sh` los corre (`make test`),
+  y `make lint` también.
 - `examples/sample-service/`: servicio mínimo con la forma de los servicios TWA, para probar los workflows. No es una
   plantilla.
 - `docs/`: `plan.md` (etapas y estado), `uso.md` (cómo un repo adopta `java-ci.yml`), `seguridad.md` (SEC-*), `openapi.md` (API-*), `docker.md` (DKR-*), `reportes.md` (resumen y tablero), `dependencias.md` (Renovate),
@@ -56,13 +60,16 @@ de arquitectura no van acá**: están en `../twa-layered-rules` (y `../twa-hexag
   `../twa-platform/docs/arquitectura.md`; acá solo se automatizan.
 - Si cambia algo que afecta a la plataforma (un control que pasa a `block`, un workflow nuevo que adoptan los repos),
   se actualiza `../twa-platform` (README, `docs/pendientes.md`, ADR si cambia la decisión).
+- **Un cambio en lo que decide si el CI falla** (`report`, `summary.sh`, `gate.sh`, un script de control) va con su
+  caso en `tests/`.
 - No commitear ni pushear salvo pedido. Commits en Conventional Commits, en español: release-please arma el CHANGELOG
   con ellos.
 
 ## Comandos
 
 ```bash
-make lint           # actionlint, zizmor, schema y sus casos, catálogo contra la política, shellcheck (Docker + uvx o pipx)
+make lint           # actionlint, zizmor, schema y sus casos, catálogo contra la política, shellcheck y tests (Docker, uvx o pipx, npx)
+make test           # solo los tests de scripts/ (bats)
 make sample         # mvn verify del servicio de prueba (Java 25)
 make sample-image   # docker build del servicio de prueba
 ```
