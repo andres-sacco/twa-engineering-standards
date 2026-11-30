@@ -118,6 +118,19 @@ set_output() {
   fi
 }
 
+# Las versiones con que un pom efectivo (mvn help:effective-pom) declara un artifact, una por línea y sin repetir: en
+# dependencies, dependencyManagement o plugins, de cualquier módulo y perfil. Lee el XML con yq, sin suponer el orden
+# de los elementos.
+pom_versions() { # pom_versions POM_EFECTIVO ARTIFACT_ID
+  ARTIFACT="$2" yq -p=xml -o=yaml '[.. | select(tag == "!!map" and .artifactId == strenv(ARTIFACT)) | .version
+    | select(. != null and . != "")] | unique | .[]' "$1"
+}
+
+# Cuántas veces aparece un elemento (por nombre) en un XML, en cualquier nivel: 0 si no está
+xml_count() { # xml_count ARCHIVO ELEMENTO
+  ELEMENT="$2" yq -p=xml -oy '[.. | select(tag == "!!map" and has(strenv(ELEMENT)))] | length' "$1"
+}
+
 # Los commits nuevos de la corrida, como base..head: los del PR (PR_BASE..PR_HEAD) o los del push
 # (PUSH_BEFORE..GITHUB_SHA). Vacío si no hay commit anterior (push de una rama nueva) o fuera de un PR o un push
 event_range() {

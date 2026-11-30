@@ -28,9 +28,8 @@ if ! mvn -B -ntp -q "${help}:effective-pom" -Doutput="$effective_pom" "$@" >/dev
   exit $?
 fi
 
-# La versión que sigue a cada <artifactId> de la librería (en un multi-módulo aparece una vez por módulo)
-mapfile -t versions < <(grep -A1 "<artifactId>${library}</artifactId>" "$effective_pom" |
-  grep -oE '<version>[^<]+' | sed 's/<version>//' | sort -uV)
+# Las versiones con que se declara la librería (en un multi-módulo aparece una vez por módulo)
+mapfile -t versions < <(pom_versions "$effective_pom" "$library" | sort -uV)
 
 if ((${#versions[@]} == 0)); then
   report ARC-02 "$severity" fail "El pom no declara ${library} (arquitectura ${architecture}): ver el README de la librería"
