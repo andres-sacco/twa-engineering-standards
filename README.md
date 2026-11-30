@@ -14,7 +14,7 @@ de twa-platform. Las reglas de arquitectura **no** están acá: siguen en
 
 **Estado:** etapas 0 a 8 terminadas; en la 9, los diez repos ya usan `java-ci.yml` y falta pasar los controles de `warn`
 a `block` ([plan](docs/plan.md), [despliegue](docs/despliegue.md)).
-Último release: `v0.2.12`. <!-- x-release-please-version -->
+Último release: `v0.3.0`. <!-- x-release-please-version -->
 
 ## Qué revisa
 
