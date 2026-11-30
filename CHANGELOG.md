@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.8](https://github.com/andres-sacco/twa-engineering-standards/compare/v0.2.7...v0.2.8) (2026-11-30)
+
+
+### Documentación
+
+* reservations en main y librerías en PR (etapa 9) ([e269b5a](https://github.com/andres-sacco/twa-engineering-standards/commit/e269b5a5e83c03a326eddf966e7222d2e4241a44))
+* reservations en main y librerías en PR (etapa 9) ([dff1477](https://github.com/andres-sacco/twa-engineering-standards/commit/dff1477482af04b3b3baf7878e6e2e9ce0a798d5))
+
 ## [0.2.7](https://github.com/andres-sacco/twa-engineering-standards/compare/v0.2.6...v0.2.7) (2026-11-30)
 
 
