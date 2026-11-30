@@ -80,7 +80,7 @@
       "groupName": "dependencias de test"
     },
     {
-      "description": "Las librerías TWA son nuestras: sin espera, sin automerge (cambian reglas o el contrato) y con su propia etiqueta",
+      "description": "Las librerías TWA son nuestras: sin espera ni horario, sin automerge (cambian reglas o el contrato) y con su propia etiqueta. Se buscan en GitHub Packages: los repos que declaran ese registro solo en un perfil (architecture-rules) si no las buscarían en Maven Central. La URL de un repo sirve cualquier paquete del mismo dueño",
       "matchDatasources": [
         "maven"
       ],
@@ -88,7 +88,13 @@
         "com.twa:**",
         "com.twa.flights:twa-flights-provider-contract"
       ],
+      "registryUrls": [
+        "https://maven.pkg.github.com/andres-sacco/twa-layered-rules"
+      ],
       "groupName": "librerías TWA",
+      "schedule": [
+        "at any time"
+      ],
       "minimumReleaseAge": null,
       "automerge": false,
       "labels": [
@@ -97,7 +103,7 @@
       ]
     },
     {
-      "description": "twa-engineering-standards (java-ci.yml, por SHA con la versión en el comentario): sin espera y sin automerge, un control nuevo puede cambiar el resultado del CI",
+      "description": "twa-engineering-standards (java-ci.yml, por SHA con la versión en el comentario): sin espera ni horario y sin automerge, un control nuevo puede cambiar el resultado del CI",
       "matchManagers": [
         "github-actions"
       ],
@@ -105,12 +111,26 @@
         "andres-sacco/twa-engineering-standards"
       ],
       "groupName": "twa-engineering-standards",
+      "schedule": [
+        "at any time"
+      ],
       "minimumReleaseAge": null,
       "automerge": false,
       "labels": [
         "dependencies",
         "twa"
       ]
+    },
+    {
+      "description": "El parent de cada servicio (twa-flights-catalog, …) es el pom raíz del mismo repo y no se publica: no hay nada que buscar",
+      "matchDatasources": [
+        "maven"
+      ],
+      "matchPackageNames": [
+        "com.twa.flights:twa-flights-*",
+        "!com.twa.flights:twa-flights-provider-contract"
+      ],
+      "enabled": false
     },
     {
       "description": "Las demás actions, juntas, una vez por mes",

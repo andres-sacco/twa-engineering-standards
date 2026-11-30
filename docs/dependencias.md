@@ -26,7 +26,7 @@ que tienen su `renovate.json` (`RENOVATE_REQUIRE_CONFIG=required`): no abre PRs 
 
 | Qué | Cómo |
 |---|---|
-| Cuándo | Los lunes antes de las 7 (hora de Buenos Aires), como máximo 8 PRs abiertos y 4 por hora. Los arreglos de seguridad (alertas de vulnerabilidad de GitHub) salen enseguida, con etiqueta `security` |
+| Cuándo | Los lunes antes de las 7 (hora de Buenos Aires), como máximo 8 PRs abiertos y 4 por hora. A cualquier hora: las librerías TWA, twa-engineering-standards y los arreglos de seguridad (alertas de vulnerabilidad de GitHub, con etiqueta `security`) |
 | Antigüedad mínima | Una versión nueva de terceros espera **3 días** antes del PR: protege de un release malicioso o retirado. Sin espera: las librerías TWA, twa-engineering-standards, los arreglos de seguridad y las imágenes de Docker (no informan la fecha) |
 | Grupos | `Spring Boot`; `plugins de Maven`; `dependencias de test`; `librerías TWA` (twa-layered-rules, twa-hexagonal-rules, provider-contract); `twa-engineering-standards`; `GitHub Actions` (una vez por mes); `imágenes base` |
 | Versiones mayores | Necesitan aprobación en el Dependency Dashboard (un issue que Renovate mantiene en cada repo). Java 26 en las imágenes base es una decisión de arquitectura (ADR-0003) |
@@ -49,7 +49,7 @@ en `info` Renovate lista los repos privados, sus dependencias y sus ramas. Para 
 | Secret | Qué es |
 |---|---|
 | `RENOVATE_TOKEN` | Token que puede leer y escribir en los repos TWA: crear ramas, abrir PRs e issues, leer las alertas de vulnerabilidad. Un fine-grained PAT con Contents, Pull requests, Issues, Workflows y Commit statuses (el check `renovate/stability-days` de la espera de 3 días) en lectura y escritura, y Dependabot alerts en lectura, sobre los repos `twa-*`; mejor, el token de una GitHub App propia |
-| `PACKAGES_TOKEN` | El mismo que usa el CI: para que Renovate vea las versiones nuevas de las librerías TWA en GitHub Packages |
+| `PACKAGES_TOKEN` | El mismo que usa el CI: para que Renovate vea las versiones nuevas de las librerías TWA en GitHub Packages. El preset las busca siempre ahí (`registryUrls`): catalog y exchange-rates declaran ese registro solo en el perfil `architecture-rules`, que Renovate no lee |
 
 Alternativa sin workflow: la GitHub App de Renovate (Mend), gratis. Usa el mismo preset; las librerías de GitHub
 Packages necesitan un secret cifrado en el `renovate.json` (**a validar** si se prefiere a self-hosted).
