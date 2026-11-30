@@ -216,7 +216,7 @@ Medido en local sin Docker (los tests no lo necesitan):
 
 | Control | contract | layered-rules | hexagonal-rules | Qué se hizo |
 |---|---|---|---|---|
-| `BLD-01` | off | off | off | Sin Spotless: `severity: off` con `reason` y `until: 2027-02-28` (agregarlo reformatea todo el código, va en un PR aparte) |
+| `BLD-01` | off → ✅ | off → ✅ | off → ✅ | No tenían Spotless: arrancaron con `severity: off` (con `reason` y `until`). Se agregó después, con el mismo formato que los servicios (palantir-java-format), en un PR aparte que reformateó todo el código |
 | `BLD-02` | ✅ 12 tests | ✅ 147 tests | ✅ 248 tests | — |
 | `BLD-03` | ⚠️ → ✅ | ⚠️ → ✅ | ⚠️ → ✅ | No tenían enforcer: `requireJavaVersion` (`[${maven.compiler.release},)`) y `requireMavenVersion` (`[3.9,)`) |
 | `BLD-04` | ✅ | ✅ | ✅ | — |
