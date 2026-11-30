@@ -118,7 +118,7 @@ seguridad y de imagen, que miden el PR en GitHub.
 | `TST-01` | **a medir en el PR** | Solo unitarios: 85,9 % el loader y 43,8 % el servicio, que se cubre sobre todo con Karate. Queda el default (60) hasta ver la cobertura con integración |
 | `ARC-01`, `ARC-02` | ✅ 76 reglas | — |
 | `API-01` | ✅ | `karate.write` en `openapi.feature` |
-| `API-02` | ⚠️ 2 errores | `twa-amount-as-string`: `ConversionRequest.amount` y `ManualRateRequest.rate` son `number`. Pasarlos a string cambia el contrato de los requests: queda en `warn` (**a validar** con los consumidores de `/conversions`). Hay 4 avisos de ejemplos |
+| `API-02` | ✅ (sin errores) | Daba 2 errores de `twa-amount-as-string`: `ConversionRequest.amount` y `ManualRateRequest.rate` eran `number`. Se declararon como string en la spec: el servicio ya aceptaba los dos (`BigDecimal`) y los consumidores ya mandaban string (el smoke de twa-platform y el experimento e6 de twa-data; search no usa `/conversions`). oasdiff lo marca incompatible: el PR lleva `api-breaking-change`. Quedan 2 avisos de ejemplos |
 | `DEP-01` | ✅ | `renovate.json`; no tenía Dependabot |
 | `WFL-01` | ✅ | actionlint y zizmor sin hallazgos |
 
