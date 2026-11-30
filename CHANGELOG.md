@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.11](https://github.com/andres-sacco/twa-engineering-standards/compare/v0.2.10...v0.2.11) (2026-11-30)
+
+
+### Documentación
+
+* versión correcta del arreglo de read-config y último release en el README ([f8e4be6](https://github.com/andres-sacco/twa-engineering-standards/commit/f8e4be6cabeb3c29e2843cfd4ea439c1ebf56bad))
+* versión correcta del arreglo de read-config y último release en el README ([623386f](https://github.com/andres-sacco/twa-engineering-standards/commit/623386f7f2f9b0dc8eb0cbaec56af23792d97277))
+
 ## [0.2.10](https://github.com/andres-sacco/twa-engineering-standards/compare/v0.2.9...v0.2.10) (2026-11-30)
 
 
