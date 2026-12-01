@@ -23,7 +23,8 @@ rejected="$(jq -c --argjson p "$params" '
      | select(.type == "library" or .type == null)
      | (.group // "") as $g
      | .name as $n
-     | select(any($own[]; $g == . or ($g | startswith(. + "."))) | not)
+     # El grupo propio con nombre ($o): dentro de `$g | startswith(…)` el punto ya es $g
+     | select(any($own[]; . as $o | $g == $o or ($g | startswith($o + "."))) | not)
      | select(any($components[]; . == "\($g):\($n)") | not)
      | {id: "\($g):\($n):\(.version)",
         licenses: [.licenses[]? | .license.id // .license.name // .expression]}

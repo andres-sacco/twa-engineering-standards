@@ -32,7 +32,7 @@ de arquitectura no van acá**: están en `../twa-layered-rules` (y `../twa-hexag
   y `lint.sh`. `report` también deja el resultado en JSON (`record`): un control nuevo no necesita nada más para
   aparecer en el resumen y en el tablero.
 - `tests/`: tests de los scripts con bats (`gate.sh`, `summary.sh`, `coverage.sh`, `lib.sh`, `check-suppressions.sh`,
-  `renovate-automerge.sh`), con datos de ejemplo en un directorio temporal. `scripts/test.sh` los corre (`make test`),
+  `check-licenses.sh`, `renovate-automerge.sh`), con datos de ejemplo en un directorio temporal. `scripts/test.sh` los corre (`make test`),
   y `make lint` también.
 - `examples/sample-service/`: servicio mínimo con la forma de los servicios TWA, para probar los workflows. No es una
   plantilla.

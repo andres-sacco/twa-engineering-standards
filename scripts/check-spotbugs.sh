@@ -28,7 +28,12 @@ args=(
 )
 [[ -f spotbugs-exclude.xml ]] && args+=("-Dspotbugs.excludeFilterFile=${PWD}/spotbugs-exclude.xml")
 
-if ! mvn -B -ntp "com.github.spotbugs:spotbugs-maven-plugin:${SPOTBUGS_VERSION}:spotbugs" "${args[@]}" "$@"; then
+# Con la fase compile en la misma invocación: en un multi-módulo, Maven resuelve un módulo hermano (reservations-api
+# para reservations-service) desde el reactor solo si pasó por una fase en esta invocación; si no, lo busca en el
+# repositorio local, donde no está ("Could not find artifact …-SNAPSHOT"). Las clases ya las compiló verify: compile
+# no recompila nada
+if ! mvn -B -ntp -Dspotless.check.skip=true compile \
+  "com.github.spotbugs:spotbugs-maven-plugin:${SPOTBUGS_VERSION}:spotbugs" "${args[@]}" "$@"; then
   report SEC-02 "$severity" fail "SpotBugs no pudo correr: ver el log de este step"
   exit $?
 fi
