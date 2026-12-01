@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.2](https://github.com/andres-sacco/twa-engineering-standards/compare/v0.4.1...v0.4.2) (2026-12-01)
+
+
+### Correcciones
+
+* SpotBugs en multi-módulos y SEC-05 con los subgrupos propios ([#51](https://github.com/andres-sacco/twa-engineering-standards/issues/51)) ([92f5349](https://github.com/andres-sacco/twa-engineering-standards/commit/92f5349375ad3df1136c3239f5346f916b164f54))
+
 ## [0.4.1](https://github.com/andres-sacco/twa-engineering-standards/compare/v0.4.0...v0.4.1) (2026-11-30)
 
 
