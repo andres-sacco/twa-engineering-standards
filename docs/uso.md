@@ -16,7 +16,8 @@ architecture: layered  # solo servicios: layered (twa-layered-rules, el default)
 ```
 
 Solo se agregan los controles que cambian su default (`config/controls.yml`). Bajar una severidad necesita `reason`;
-si la excepción es temporal, también `until` (`GOV-02` la marca cuando vence):
+si la excepción es temporal, también `until` (`GOV-02` la marca cuando vence). `BLD-02`, `ARC-01` y `SEC-01` no se
+bajan ni con `reason` (`minSeverity`, regla 5 de la [política de severidades](politica-de-severidades.md#reglas)):
 
 ```yaml
 controls:

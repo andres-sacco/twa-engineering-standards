@@ -44,7 +44,7 @@
           "enum": ["off", "warn", "block"]
         },
         "reason": {
-          "description": "Por qué este repo cambia el default. Obligatoria para apagar un control; también para bajarle la severidad (lo verifica el workflow contra config/controls.yml).",
+          "description": "Por qué este repo cambia el default. Obligatoria para apagar un control; también para bajarle la severidad (lo verifica el workflow contra config/controls.yml). BLD-02, ARC-01 y SEC-01 no se bajan ni con reason (minSeverity en el catálogo).",
           "type": "string",
           "minLength": 10
         },

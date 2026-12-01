@@ -7,7 +7,8 @@ de arquitectura no van acá**: están en `../twa-layered-rules` (y `../twa-hexag
 ## Estructura
 
 - `config/controls.yml`: **catálogo de controles**, fuente de verdad de los ids (`BLD-01`, `SEC-03`…), la severidad por
-  defecto, la herramienta, la etapa y los jobs de `java-ci.yml` que lo informan (`jobs`). Un id no se reusa.
+  defecto, la severidad mínima que un repo puede ponerle (`minSeverity`, ni con `reason`), la herramienta, la etapa y
+  los jobs de `java-ci.yml` que lo informan (`jobs`). Un id no se reusa.
 - `schema/twa-standards.schema.json`: el formato del `.twa-standards.yml` de cada repo. Casos de prueba en
   `schema/tests/valid` y `schema/tests/invalid` (cada inválido, con un comentario que dice por qué).
 - `.github/workflows/java-ci.yml`: **el** workflow reutilizable (servicios y librerías). Un job por grupo de
@@ -31,8 +32,8 @@ de arquitectura no van acá**: están en `../twa-layered-rules` (y `../twa-hexag
   el automerge de Renovate), `report.sh` (tablero), `maven-settings.sh`
   y `lint.sh`. `report` también deja el resultado en JSON (`record`): un control nuevo no necesita nada más para
   aparecer en el resumen y en el tablero.
-- `tests/`: tests de los scripts con bats (`gate.sh`, `summary.sh`, `coverage.sh`, `lib.sh`, `check-suppressions.sh`,
-  `check-licenses.sh`, `renovate-automerge.sh`), con datos de ejemplo en un directorio temporal. `scripts/test.sh` los corre (`make test`),
+- `tests/`: tests de los scripts con bats (`gate.sh`, `summary.sh`, `coverage.sh`, `lib.sh`, `read-config.sh`,
+  `check-suppressions.sh`, `check-licenses.sh`, `renovate-automerge.sh`), con datos de ejemplo en un directorio temporal. `scripts/test.sh` los corre (`make test`),
   y `make lint` también.
 - `examples/sample-service/`: servicio mínimo con la forma de los servicios TWA, para probar los workflows. No es una
   plantilla.

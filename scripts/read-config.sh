@@ -6,7 +6,8 @@
 #   java          versión de Java (default 25)
 #   severities  JSON {"BLD-01": "block", …} con todos los controles; off si no aplican al tipo de repo
 #   params      JSON {"TST-01": {"minLineCoverage": 60}, …}: los params del catálogo con los del repo encima
-# Falla si el archivo no cumple el schema o si baja la severidad de un control sin `reason`.
+# Falla si el archivo no cumple el schema, si baja la severidad de un control sin `reason` o si la baja por debajo de su
+# minSeverity del catálogo (ni con `reason`).
 set -euo pipefail
 # shellcheck source=scripts/lib.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
@@ -57,7 +58,13 @@ while read -r id; do
   override="$(yq ".controls.\"${id}\".severity // \"\"" "$CONFIG")"
   reason="$(yq ".controls.\"${id}\".reason // \"\"" "$CONFIG")"
   effective="${override:-$default}"
-  if [[ -n "$override" && "$(rank "$override")" -lt "$(rank "$default")" && -z "$reason" ]]; then
+  min="$(yq ".controls.\"${id}\".minSeverity // \"off\"" "$CATALOG")"
+  if [[ -n "$override" && "$(rank "$override")" -lt "$(rank "$min")" ]]; then
+    msg="${id}: no se puede bajar de ${min} (minSeverity en config/controls.yml de twa-engineering-standards), ni con"
+    msg="${msg} 'reason'. Si falla por un falso positivo, se suprime el hallazgo (docs/politica-de-severidades.md, regla 4)"
+    echo "::error file=${CONFIG}::${msg}"
+    errors=$((errors + 1))
+  elif [[ -n "$override" && "$(rank "$override")" -lt "$(rank "$default")" && -z "$reason" ]]; then
     echo "::error file=${CONFIG}::${id}: bajar la severidad de ${default} a ${override} necesita 'reason'"
     errors=$((errors + 1))
   fi
