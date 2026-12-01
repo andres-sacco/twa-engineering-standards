@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/andres-sacco/twa-engineering-standards/compare/v0.4.2...v0.5.0) (2026-12-01)
+
+
+### Funcionalidades
+
+* BLD-02, ARC-01 y SEC-01 no se bajan ni con reason (minSeverity) ([#53](https://github.com/andres-sacco/twa-engineering-standards/issues/53)) ([0a32b2f](https://github.com/andres-sacco/twa-engineering-standards/commit/0a32b2fb4d1fa055aec1b4cf105faefd761e9939))
+
 ## [0.4.2](https://github.com/andres-sacco/twa-engineering-standards/compare/v0.4.1...v0.4.2) (2026-12-01)
 
 
