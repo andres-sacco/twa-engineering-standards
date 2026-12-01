@@ -140,6 +140,16 @@ for id in "${ids[@]}"; do
   if grep -qvE '^(style|build|security|image|repository)$' <<<"$(yq ".controls.\"$id\".jobs[]" "$CATALOG")"; then
     fail "$id: jobs solo admite style, build, security, image y repository"
   fi
+  # minSeverity (opcional): una severidad, y no mayor que el default (si no, el default no se podría usar)
+  min="$(yq ".controls.\"$id\".minSeverity // \"\"" "$CATALOG")"
+  if [[ -n "$min" ]]; then
+    declare -A sev_rank=([off]=0 [warn]=1 [block]=2)
+    if [[ -z "${sev_rank[$min]:-}" ]]; then
+      fail "$id: minSeverity '$min' no es off, warn ni block"
+    elif ((sev_rank[$min] > sev_rank[$severity])); then
+      fail "$id: minSeverity ($min) es mayor que la severidad por defecto ($severity)"
+    fi
+  fi
 done
 [[ "$(yq '.implementedStages | type' "$CATALOG")" == "!!seq" ]] || fail "implementedStages tiene que ser una lista de etapas"
 ok "${#ids[@]} controles"

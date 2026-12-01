@@ -25,6 +25,11 @@ Cada control tiene un id (`BLD-01`, `SEC-03`…) que aparece en el mensaje cuand
 5. **El default lo define este repo**; un repo puede subir la severidad pero solo bajarla con una razón escrita en su
    `.twa-standards.yml`, que se revisa en el PR (`GOV-01` lo marca). Una excepción temporal lleva `until`: vencida,
    `GOV-02` la marca.
+   **Salvo tres controles, que no se bajan nunca, ni con razón:** el build y los tests (`BLD-02`), las reglas de
+   arquitectura (`ARC-01`) y los secretos (`SEC-01`), por las reglas 1 y 3. Tienen `minSeverity: block` en
+   `config/controls.yml`, y `read-config.sh` rechaza un `.twa-standards.yml` que los baje (el job `Config` falla). Un
+   falso positivo en uno de ellos se suprime (regla 4); una regla de arquitectura que no se puede cumplir todavía, se
+   congela en la librería (`FreezingArchRule`).
 6. Subir un default de `warn` a `block` en este repo es un **cambio mayor** (`v2`), salvo que todos los repos ya lo
    tengan en `block`.
 

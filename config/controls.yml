@@ -5,8 +5,10 @@
 # severity: la severidad por defecto (off | warn | block). appliesTo: los tipos de repo donde corre (service, library).
 # stage: la etapa del plan (docs/plan.md) que lo implementa. Los controles de una etapa que no está en implementedStages
 # se pueden configurar pero todavía no corren. jobs: los jobs de java-ci.yml que lo informan (summary.sh los usa para
-# saber si un control en block quedó sin evaluar). params: los parámetros por defecto; los del .twa-standards.yml del
-# repo se combinan encima.
+# saber si un control en block quedó sin evaluar). minSeverity: la severidad más baja que un repo puede ponerle, ni
+# con `reason` (read-config.sh rechaza la configuración): el build y los tests (BLD-02), las reglas de arquitectura
+# (ARC-01) y los secretos (SEC-01), reglas 1 y 3 de docs/politica-de-severidades.md. params: los parámetros por
+# defecto; los del .twa-standards.yml del repo se combinan encima.
 implementedStages: [1, 2, 3, 4, 5, 6, 7, 10]
 controls:
   BLD-01:
@@ -20,6 +22,7 @@ controls:
     name: Compila y pasan los tests unitarios y de integración
     tool: Maven, Surefire, Failsafe
     severity: block
+    minSeverity: block
     stage: 2
     jobs: [build]
     appliesTo: [service, library]
@@ -59,6 +62,7 @@ controls:
     name: Corren y pasan las reglas de arquitectura de twa-layered-rules / twa-hexagonal-rules
     tool: ArchUnit (librería existente)
     severity: block
+    minSeverity: block
     stage: 3
     jobs: [build]
     appliesTo: [service]
@@ -79,6 +83,7 @@ controls:
     name: Secretos en el código y en el historial del PR
     tool: Gitleaks
     severity: block
+    minSeverity: block
     stage: 4
     jobs: [security]
     appliesTo: [service, library]
