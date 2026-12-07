@@ -26,7 +26,7 @@ SEMGREP_RULES_REF="develop@a5ad1714f00c9f7fde980cab0ea1d6dc6d414fd2"
 GITLEAKS_VERSION="v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f"
 # shellcheck disable=SC2034
 # renovate: datasource=docker depName=aquasec/trivy
-TRIVY_VERSION="0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb"
+TRIVY_VERSION="0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36"
 # shellcheck disable=SC2034
 # renovate: datasource=docker depName=tufin/oasdiff
 OASDIFF_VERSION="v1.37.0@sha256:ff02af37a254b5199b9d72e7bba93dae5837a9119d59459168d1398893b47aea"
