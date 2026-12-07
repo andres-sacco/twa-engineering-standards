@@ -71,7 +71,7 @@ env:
   CYCLONEDX_VERSION: 2.9.3
   # help:evaluate y help:effective-pom (BLD-03, ARC-02): sin versión, Maven usaría la última que encuentre
   # renovate: datasource=maven depName=org.apache.maven.plugins:maven-help-plugin
-  HELP_VERSION: 3.5.2
+  HELP_VERSION: 3.6.0
 
 jobs:
   config:
