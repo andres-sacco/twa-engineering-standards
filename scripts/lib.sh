@@ -29,7 +29,7 @@ GITLEAKS_VERSION="v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9a
 TRIVY_VERSION="0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb"
 # shellcheck disable=SC2034
 # renovate: datasource=docker depName=tufin/oasdiff
-OASDIFF_VERSION="v1.37.0@sha256:ff02af37a254b5199b9d72e7bba93dae5837a9119d59459168d1398893b47aea"
+OASDIFF_VERSION="v1.43.0@sha256:ffd1d130c021f7bbde609ae96a2e037a2dba9ca765027aeb4b42a721f3ff4214"
 # shellcheck disable=SC2034
 # renovate: datasource=docker depName=hadolint/hadolint
 HADOLINT_VERSION="v2.15.1@sha256:32dac94127fd60b7b7e3fbfc65e1383b9b5e25c9bfd7b8536de7a539fe68a12d"
