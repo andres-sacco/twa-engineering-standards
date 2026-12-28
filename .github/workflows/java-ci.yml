@@ -60,7 +60,7 @@ env:
   # renovate: datasource=maven depName=org.jacoco:jacoco-maven-plugin
   JACOCO_VERSION: 0.8.16
   # renovate: datasource=maven depName=org.apache.maven.plugins:maven-enforcer-plugin
-  ENFORCER_VERSION: 3.7.0
+  ENFORCER_VERSION: 3.8.0
   # renovate: datasource=maven depName=org.apache.maven.plugins:maven-dependency-plugin
   DEPENDENCY_VERSION: 3.11.0
   # renovate: datasource=maven depName=com.github.spotbugs:spotbugs-maven-plugin
